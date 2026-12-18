@@ -1,10 +1,6 @@
 package com.eipna.centsation.ui.settings;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
-
 import com.eipna.centsation.domain.model.BackupFormatException;
 import com.eipna.centsation.domain.model.ImportResult;
 import com.eipna.centsation.domain.model.Saving;
@@ -16,14 +12,17 @@ import com.eipna.centsation.domain.usecase.FakeSavingRepository;
 import com.eipna.centsation.domain.usecase.FixedTimeSource;
 import com.eipna.centsation.domain.usecase.ImportBackup;
 import com.eipna.centsation.domain.usecase.RescheduleDeadlines;
+import com.eipna.centsation.ui.QueuedExecutor;
 import com.eipna.centsation.ui.TestExecutors;
-
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 
 import java.io.IOException;
 import java.util.Collections;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 public class SettingsViewModelTest {
 
@@ -42,6 +41,56 @@ public class SettingsViewModelTest {
 
     private SettingsViewModel.Outcome outcome() {
         return viewModel.getOutcomes().getValue().getContentIfNotHandled();
+    }
+
+    private SettingsViewModel queuedViewModel(QueuedExecutor executor) {
+        RescheduleDeadlines reschedule = new RescheduleDeadlines(savings, new FakeDeadlineScheduler(), new FixedTimeSource());
+        return new SettingsViewModel(new ExportBackup(savings, backups), new ImportBackup(backups, reschedule), executor);
+    }
+
+    @Test
+    public void export_showsTheRunningStateUntilTheWorkFinishes() {
+        QueuedExecutor executor = new QueuedExecutor();
+        SettingsViewModel queued = queuedViewModel(executor);
+
+        queued.export(null);
+
+        assertEquals(SettingsViewModel.Operation.EXPORTING, queued.getRunning().getValue());
+        assertEquals(0, backups.exportCalls);
+
+        executor.runAll();
+
+        assertNull(queued.getRunning().getValue());
+        assertEquals(1, backups.exportCalls);
+    }
+
+    @Test
+    public void import_showsTheRunningStateUntilTheWorkFinishes() {
+        QueuedExecutor executor = new QueuedExecutor();
+        SettingsViewModel queued = queuedViewModel(executor);
+
+        queued.importBackup(null);
+
+        assertEquals(SettingsViewModel.Operation.IMPORTING, queued.getRunning().getValue());
+
+        executor.runAll();
+
+        assertNull(queued.getRunning().getValue());
+    }
+
+    @Test
+    public void whileABackupRuns_anotherOneIsIgnored() {
+        QueuedExecutor executor = new QueuedExecutor();
+        SettingsViewModel queued = queuedViewModel(executor);
+
+        queued.export(null);
+        queued.export(null);
+        queued.importBackup(null);
+        queued.requestExport();
+
+        assertEquals(1, executor.pending());
+        executor.runAll();
+        assertEquals(1, backups.exportCalls);
     }
 
     @Test

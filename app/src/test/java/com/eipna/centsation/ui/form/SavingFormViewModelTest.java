@@ -1,13 +1,6 @@
 package com.eipna.centsation.ui.form;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
-
 import com.eipna.centsation.domain.model.AmountValidator;
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.usecase.CreateSaving;
@@ -16,11 +9,17 @@ import com.eipna.centsation.domain.usecase.FakeSavingRepository;
 import com.eipna.centsation.domain.usecase.FixedTimeSource;
 import com.eipna.centsation.domain.usecase.GetSaving;
 import com.eipna.centsation.domain.usecase.UpdateSaving;
+import com.eipna.centsation.ui.QueuedExecutor;
 import com.eipna.centsation.ui.TestExecutors;
-
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 public class SavingFormViewModelTest {
 
@@ -222,5 +221,58 @@ public class SavingFormViewModelTest {
 
         assertEquals(SavingFormViewModel.Outcome.SAVE_FAILED, outcome());
         assertNotNull(viewModel.getValidation().getValue());
+    }
+
+    // ---- while the saving is still loading
+
+    private SavingFormViewModel queuedViewModel(QueuedExecutor executor) {
+        FixedTimeSource time = new FixedTimeSource();
+        return new SavingFormViewModel(new GetSaving(repo), new CreateSaving(repo, scheduler, time), new UpdateSaving(repo, scheduler, time), executor);
+    }
+
+    @Test
+    public void edit_aDeadlinePickedBeforeTheLoadFinishes_isNotOverwritten() {
+        storeSaving();
+        repo.update(repo.getSaving("a").withEdits("Trip", 100, "old", FixedTimeSource.NOW + 5));
+        QueuedExecutor executor = new QueuedExecutor();
+        SavingFormViewModel queued = queuedViewModel(executor);
+        queued.start("a");
+
+        queued.setDeadline(FixedTimeSource.NOW + 99);
+        executor.runAll();
+
+        assertEquals(FixedTimeSource.NOW + 99, (long) queued.getDeadline().getValue());
+        assertEquals("Trip", queued.getLoaded().getValue().getContentIfNotHandled().getName());
+    }
+
+    @Test
+    public void edit_savingBeforeTheLoadFinishes_isIgnoredInsteadOfShowingFalseErrors() {
+        storeSaving();
+        QueuedExecutor executor = new QueuedExecutor();
+        SavingFormViewModel queued = queuedViewModel(executor);
+        queued.start("a");
+
+        queued.save("", null, "", "");
+
+        assertNull(queued.getValidation().getValue());
+        assertEquals(1, executor.pending());
+
+        executor.runAll();
+        queued.save("Holiday", null, "250", "");
+        executor.runAll();
+
+        assertEquals("Holiday", repo.getSaving("a").getName());
+    }
+
+    @Test
+    public void edit_ofAMissingSaving_stopsBlockingSaves() {
+        QueuedExecutor executor = new QueuedExecutor();
+        SavingFormViewModel queued = queuedViewModel(executor);
+        queued.start("nope");
+        executor.runAll();
+
+        queued.save("x", null, "10", "");
+
+        assertNotNull(queued.getValidation().getValue());
     }
 }

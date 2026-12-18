@@ -5,12 +5,11 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.widget.TextView;
 import android.widget.Toast;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
-
 import com.eipna.centsation.R;
 import com.eipna.centsation.databinding.ActivitySavingFormBinding;
 import com.eipna.centsation.domain.model.AmountValidator;
@@ -20,11 +19,10 @@ import com.eipna.centsation.ui.common.DeadlinePicker;
 import com.eipna.centsation.ui.common.Event;
 import com.eipna.centsation.ui.common.NotificationPermissionHelper;
 import com.eipna.centsation.ui.common.ValidationMessages;
+import dagger.hilt.android.AndroidEntryPoint;
 
 import java.util.Locale;
 import java.util.Objects;
-
-import dagger.hilt.android.AndroidEntryPoint;
 
 /** Creates a saving, or edits an existing one when started with its ID. */
 @AndroidEntryPoint
@@ -65,6 +63,7 @@ public class SavingFormActivity extends CentsationActivity {
 
         notificationPermission = new NotificationPermissionHelper(this,
                 () -> DeadlinePicker.show(getSupportFragmentManager(), viewModel::setDeadline));
+        DeadlinePicker.reattach(getSupportFragmentManager(), viewModel::setDeadline);
         binding.fieldSavingDeadlineText.setOnClickListener(v -> notificationPermission.runWithPermission());
         binding.fieldSavingDeadlineLayout.setEndIconOnClickListener(v -> viewModel.setDeadline(Saving.NO_DEADLINE));
 
@@ -112,10 +111,15 @@ public class SavingFormActivity extends CentsationActivity {
     private void onLoaded(Event<Saving> event) {
         Saving saving = event.getContentIfNotHandled();
         if (saving == null) return;
-        binding.fieldSavingNameText.setText(saving.getName());
+        // Only fill fields that are still empty, so text restored after the process was killed is not overwritten.
+        fillIfEmpty(binding.fieldSavingNameText, saving.getName());
         // Always a dot, whatever the device language: the validator only accepts plain decimals.
-        binding.fieldSavingGoalText.setText(String.format(Locale.US, "%.2f", saving.getGoal()));
-        binding.fieldSavingNotesText.setText(saving.getNotes());
+        fillIfEmpty(binding.fieldSavingGoalText, String.format(Locale.US, "%.2f", saving.getGoal()));
+        fillIfEmpty(binding.fieldSavingNotesText, saving.getNotes());
+    }
+
+    private static void fillIfEmpty(TextView field, String value) {
+        if (field.getText() == null || field.getText().length() == 0) field.setText(value);
     }
 
     private void showValidation(@Nullable SavingFormViewModel.Validation validation) {

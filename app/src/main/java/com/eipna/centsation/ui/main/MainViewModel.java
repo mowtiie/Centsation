@@ -4,7 +4,6 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
-
 import com.eipna.centsation.di.IoExecutor;
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.model.SortCriteria;
@@ -15,14 +14,12 @@ import com.eipna.centsation.domain.usecase.GetSavings;
 import com.eipna.centsation.domain.usecase.MakeTransaction;
 import com.eipna.centsation.domain.usecase.SetArchived;
 import com.eipna.centsation.ui.common.Event;
+import dagger.hilt.android.lifecycle.HiltViewModel;
 
+import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
-
-import javax.inject.Inject;
-
-import dagger.hilt.android.lifecycle.HiltViewModel;
 
 @HiltViewModel
 public class MainViewModel extends ViewModel {
@@ -39,6 +36,8 @@ public class MainViewModel extends ViewModel {
     private final MutableLiveData<List<Saving>> savingsLiveData = new MutableLiveData<>();
     private final MutableLiveData<Event<Message>> messages = new MutableLiveData<>();
 
+    // The newest list this ViewModel produced; LiveData.getValue() can lag behind postValue.
+    private volatile List<Saving> latest;
     private volatile SortCriteria sortCriteria;
     private volatile boolean isSortAscending;
 
@@ -79,7 +78,7 @@ public class MainViewModel extends ViewModel {
     }
 
     private void loadSavingsBlocking() {
-        savingsLiveData.postValue(getSavings.active(sortCriteria, isSortAscending));
+        publish(getSavings.active(sortCriteria, isSortAscending));
     }
 
     public void setSortCriteria(@NonNull SortCriteria criteria) {
@@ -99,11 +98,16 @@ public class MainViewModel extends ViewModel {
     }
 
     private void resortCurrentList() {
-        List<Saving> current = savingsLiveData.getValue();
+        List<Saving> current = latest;
         if (current == null) return;
         List<Saving> sorted = new ArrayList<>(current);
         sorted.sort(sortCriteria.comparator(isSortAscending));
-        savingsLiveData.postValue(sorted);
+        publish(sorted);
+    }
+
+    private void publish(List<Saving> list) {
+        latest = list;
+        savingsLiveData.postValue(list);
     }
 
     public void deleteSaving(Saving saving) {

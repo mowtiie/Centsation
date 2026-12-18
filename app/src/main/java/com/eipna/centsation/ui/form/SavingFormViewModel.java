@@ -4,7 +4,6 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
-
 import com.eipna.centsation.di.IoExecutor;
 import com.eipna.centsation.domain.model.AmountValidator;
 import com.eipna.centsation.domain.model.Saving;
@@ -12,12 +11,10 @@ import com.eipna.centsation.domain.usecase.CreateSaving;
 import com.eipna.centsation.domain.usecase.GetSaving;
 import com.eipna.centsation.domain.usecase.UpdateSaving;
 import com.eipna.centsation.ui.common.Event;
-
-import java.util.concurrent.Executor;
+import dagger.hilt.android.lifecycle.HiltViewModel;
 
 import javax.inject.Inject;
-
-import dagger.hilt.android.lifecycle.HiltViewModel;
+import java.util.concurrent.Executor;
 
 /** Drives the screen that creates a saving, or edits one when started with its ID. */
 @HiltViewModel
@@ -56,6 +53,8 @@ public class SavingFormViewModel extends ViewModel {
 
     private boolean started;
     private boolean saving;
+    private boolean loading;
+    private boolean deadlineChosen;
     @Nullable
     private String savingID;
 
@@ -75,14 +74,18 @@ public class SavingFormViewModel extends ViewModel {
         this.savingID = savingID;
         if (savingID == null) return;
 
+        loading = true;
         ioExecutor.execute(() -> {
             Saving stored = getSaving.execute(savingID);
             if (stored == null) {
+                loading = false;
                 outcomes.postValue(new Event<>(Outcome.NOT_FOUND));
                 return;
             }
-            deadline.postValue(stored.getDeadline());
+            // A deadline the user already picked while the saving was loading wins over the stored one.
+            if (!deadlineChosen) deadline.postValue(stored.getDeadline());
             loaded.postValue(new Event<>(stored));
+            loading = false;
         });
     }
 
@@ -96,6 +99,7 @@ public class SavingFormViewModel extends ViewModel {
     }
 
     public void setDeadline(long millis) {
+        deadlineChosen = true;
         deadline.setValue(millis);
     }
 
@@ -116,7 +120,8 @@ public class SavingFormViewModel extends ViewModel {
      * Checks the fields and stores the saving. The opening balance is only read when creating.
      */
     public void save(String name, @Nullable String currentSavingText, String goalText, @Nullable String notes) {
-        if (saving) return;
+        // While an edited saving is still loading, the empty fields would only show false "required" errors.
+        if (saving || loading) return;
 
         String trimmedName = name == null ? "" : name.trim();
         boolean editing = isEditing();
