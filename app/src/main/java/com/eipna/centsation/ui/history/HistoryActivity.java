@@ -3,14 +3,11 @@ package com.eipna.centsation.ui.history;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
-
 import com.eipna.centsation.databinding.ActivityHistoryBinding;
 import com.eipna.centsation.ui.common.CentsationActivity;
-
 import dagger.hilt.android.AndroidEntryPoint;
 
 @AndroidEntryPoint

@@ -1,14 +1,12 @@
 package com.eipna.centsation.ui.common;
 
-import static org.junit.Assert.assertEquals;
-
 import androidx.appcompat.app.AppCompatDelegate;
-
 import com.eipna.centsation.R;
 import com.eipna.centsation.domain.model.Contrast;
 import com.eipna.centsation.domain.model.Theme;
-
 import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
 
 public class ThemeApplierTest {
 

@@ -1,23 +1,22 @@
 package com.eipna.centsation.data.backup;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
 import com.eipna.centsation.domain.model.BackupData;
 import com.eipna.centsation.domain.model.BackupFormatException;
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.model.Transaction;
 import com.eipna.centsation.domain.model.TransactionType;
 import com.eipna.centsation.domain.model.UnsupportedBackupVersionException;
-
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 public class BackupJsonSerializerTest {
 

@@ -6,16 +6,13 @@ import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 import android.os.Bundle;
 import android.widget.Toast;
-
 import androidx.annotation.Nullable;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
-
 import com.eipna.centsation.R;
 import com.eipna.centsation.databinding.ActivityAboutBinding;
 import com.eipna.centsation.ui.common.CentsationActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-
 import dagger.hilt.android.AndroidEntryPoint;
 
 import java.io.BufferedReader;

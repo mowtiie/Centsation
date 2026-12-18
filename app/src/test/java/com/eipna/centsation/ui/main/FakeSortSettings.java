@@ -1,7 +1,6 @@
 package com.eipna.centsation.ui.main;
 
 import androidx.annotation.NonNull;
-
 import com.eipna.centsation.domain.model.SortCriteria;
 import com.eipna.centsation.domain.repository.SortSettings;
 

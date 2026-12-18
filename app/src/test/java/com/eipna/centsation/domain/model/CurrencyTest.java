@@ -1,9 +1,10 @@
 package com.eipna.centsation.domain.model;
 
+import org.junit.Test;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
-
-import org.junit.Test;
+import static org.junit.Assert.assertTrue;
 
 public class CurrencyTest {
 
@@ -23,23 +24,29 @@ public class CurrencyTest {
         assertEquals(Currency.values().length, Currency.getCodes().length);
     }
 
-    /**
-     * Known defect (audit B15): several currencies share a code, so the settings ListPreference,
-     * which stores only the code, cannot tell them apart. Pinned here so a new duplicate is noticed.
-     */
+    /** The settings list stores only the code, so two entries with one code could not be told apart. */
     @Test
-    public void duplicateCodes_areTheKnownSet() {
+    public void codes_areUnique() {
         java.util.Set<String> seen = new java.util.HashSet<>();
-        java.util.Set<String> duplicates = new java.util.TreeSet<>();
         for (String code : Currency.getCodes()) {
-            if (!seen.add(code)) duplicates.add(code);
+            assertTrue("duplicate code " + code, seen.add(code));
         }
-        assertEquals(new java.util.TreeSet<>(java.util.Arrays.asList("AUD", "EUR", "HUF", "XAF", "XCD", "XOF")), duplicates);
     }
 
     @Test
-    public void duplicateCodes_shareOneSymbol() {
+    public void mergedCurrencies_stillResolveWithTheSameSymbolAsBefore() {
         assertEquals("FCFA", Currency.getSymbol("XAF"));
         assertEquals("CFA", Currency.getSymbol("XOF"));
+        assertEquals("€", Currency.getSymbol("EUR"));
+        assertEquals("Ft", Currency.getSymbol("HUF"));
+        assertEquals("$", Currency.getSymbol("XCD"));
+        assertEquals("$", Currency.getSymbol("AUD"));
+        assertEquals("West African CFA Franc", Currency.fromCode("XOF").NAME);
+    }
+
+    @Test
+    public void solomonIslandsDollar_hasItsOwnCode() {
+        assertEquals("Solomon Islands Dollar", Currency.fromCode("SBD").NAME);
+        assertEquals("Australian Dollar", Currency.fromCode("AUD").NAME);
     }
 }

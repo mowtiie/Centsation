@@ -1,11 +1,11 @@
 package com.eipna.centsation.domain.model;
 
-import static org.junit.Assert.assertEquals;
-
 import org.junit.Test;
 
 import java.util.Calendar;
 import java.util.TimeZone;
+
+import static org.junit.Assert.assertEquals;
 
 public class DeadlineDatesTest {
 

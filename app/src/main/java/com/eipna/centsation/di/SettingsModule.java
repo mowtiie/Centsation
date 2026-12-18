@@ -4,7 +4,6 @@ import com.eipna.centsation.data.preferences.SharedPreferencesSettings;
 import com.eipna.centsation.domain.repository.AppearanceSettings;
 import com.eipna.centsation.domain.repository.DisplaySettings;
 import com.eipna.centsation.domain.repository.SortSettings;
-
 import dagger.Binds;
 import dagger.Module;
 import dagger.hilt.InstallIn;

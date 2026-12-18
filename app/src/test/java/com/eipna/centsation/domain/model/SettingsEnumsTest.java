@@ -1,8 +1,8 @@
 package com.eipna.centsation.domain.model;
 
-import static org.junit.Assert.assertEquals;
-
 import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
 
 /** Stored preference strings must keep working across updates, and bad values must fall back safely. */
 public class SettingsEnumsTest {

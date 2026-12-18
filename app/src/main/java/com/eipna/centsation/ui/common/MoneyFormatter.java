@@ -1,13 +1,11 @@
 package com.eipna.centsation.ui.common;
 
 import androidx.annotation.NonNull;
-
 import com.eipna.centsation.domain.model.Currency;
 import com.eipna.centsation.domain.repository.DisplaySettings;
 
-import java.text.NumberFormat;
-
 import javax.inject.Inject;
+import java.text.NumberFormat;
 
 /** Formats amounts with the currency the user picked in settings. */
 public class MoneyFormatter {

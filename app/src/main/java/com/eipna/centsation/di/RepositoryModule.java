@@ -6,7 +6,6 @@ import com.eipna.centsation.data.repository.TransactionRepositoryImpl;
 import com.eipna.centsation.domain.repository.BackupRepository;
 import com.eipna.centsation.domain.repository.SavingRepository;
 import com.eipna.centsation.domain.repository.TransactionRepository;
-
 import dagger.Binds;
 import dagger.Module;
 import dagger.hilt.InstallIn;

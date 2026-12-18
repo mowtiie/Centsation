@@ -1,12 +1,11 @@
 package com.eipna.centsation.domain.usecase;
 
-import static org.junit.Assert.assertEquals;
-
 import com.eipna.centsation.domain.model.Saving;
-
 import org.junit.Test;
 
 import java.util.Arrays;
+
+import static org.junit.Assert.assertEquals;
 
 public class RescheduleDeadlinesTest {
 

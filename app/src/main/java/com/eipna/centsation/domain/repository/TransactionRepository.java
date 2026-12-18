@@ -1,7 +1,6 @@
 package com.eipna.centsation.domain.repository;
 
 import androidx.annotation.NonNull;
-
 import com.eipna.centsation.domain.model.Transaction;
 
 import java.util.List;

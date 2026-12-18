@@ -1,12 +1,11 @@
 package com.eipna.centsation.data.local;
 
-import static com.eipna.centsation.data.local.DbContract.*;
-
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
-
 import androidx.annotation.NonNull;
+
+import static com.eipna.centsation.data.local.DbContract.*;
 
 /**
  * The single SQLite helper for the whole app. Provided as a singleton by Hilt and never closed:

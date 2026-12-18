@@ -4,17 +4,14 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
-
 import com.eipna.centsation.data.platform.AlarmManagerDeadlineScheduler;
 import com.eipna.centsation.di.IoExecutor;
 import com.eipna.centsation.domain.repository.DeadlineNotifier;
 import com.eipna.centsation.domain.usecase.RescheduleDeadlines;
-
-import java.util.concurrent.Executor;
+import dagger.hilt.android.AndroidEntryPoint;
 
 import javax.inject.Inject;
-
-import dagger.hilt.android.AndroidEntryPoint;
+import java.util.concurrent.Executor;
 
 @AndroidEntryPoint
 public class DeadlineReceiver extends HiltBroadcastReceiver {

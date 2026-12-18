@@ -1,14 +1,13 @@
 package com.eipna.centsation.domain.usecase;
 
+import com.eipna.centsation.domain.model.Saving;
+import com.eipna.centsation.domain.model.TransactionType;
+import org.junit.Before;
+import org.junit.Test;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
-
-import com.eipna.centsation.domain.model.Saving;
-import com.eipna.centsation.domain.model.TransactionType;
-
-import org.junit.Before;
-import org.junit.Test;
 
 public class MakeTransactionTest {
 

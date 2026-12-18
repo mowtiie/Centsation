@@ -1,16 +1,8 @@
 package com.eipna.centsation.data;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-
 import android.content.Context;
-
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-
 import com.eipna.centsation.data.local.CentsationDatabase;
 import com.eipna.centsation.data.local.SavingDao;
 import com.eipna.centsation.data.local.TransactionDao;
@@ -19,7 +11,6 @@ import com.eipna.centsation.data.repository.TransactionRepositoryImpl;
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.model.Transaction;
 import com.eipna.centsation.domain.model.TransactionType;
-
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -28,6 +19,12 @@ import org.junit.runner.RunWith;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 /** Runs against a real SQLite file; needs a device or emulator. */
 @RunWith(AndroidJUnit4.class)

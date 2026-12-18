@@ -3,9 +3,7 @@ package com.eipna.centsation.data.backup;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.net.Uri;
-
 import androidx.annotation.NonNull;
-
 import com.eipna.centsation.domain.model.BackupData;
 import com.eipna.centsation.domain.model.BackupFormatException;
 import com.eipna.centsation.domain.model.ImportResult;
@@ -13,7 +11,10 @@ import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.repository.BackupRepository;
 import com.eipna.centsation.domain.repository.SavingRepository;
 import com.eipna.centsation.domain.repository.TransactionRepository;
+import dagger.hilt.android.qualifiers.ApplicationContext;
 
+import javax.inject.Inject;
+import javax.inject.Singleton;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -21,11 +22,6 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
-
-import dagger.hilt.android.qualifiers.ApplicationContext;
 
 @Singleton
 public class BackupRepositoryImpl implements BackupRepository {

@@ -1,21 +1,18 @@
 package com.eipna.centsation.data.local;
 
-import static com.eipna.centsation.data.local.DbContract.*;
-
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteStatement;
-
 import androidx.annotation.Nullable;
-
 import com.eipna.centsation.domain.model.Saving;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.eipna.centsation.data.local.DbContract.*;
 
 /** Raw SQL for the savings table. Callers wrap multi-step work in a database transaction. */
 @Singleton

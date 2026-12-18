@@ -1,15 +1,13 @@
 package com.eipna.centsation.domain.usecase;
 
 import androidx.annotation.NonNull;
-
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.repository.DeadlineScheduler;
 import com.eipna.centsation.domain.repository.SavingRepository;
 import com.eipna.centsation.domain.time.TimeSource;
 
-import java.util.List;
-
 import javax.inject.Inject;
+import java.util.List;
 
 public class RescheduleDeadlines {
 

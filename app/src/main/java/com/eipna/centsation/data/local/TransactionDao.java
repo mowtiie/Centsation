@@ -1,18 +1,16 @@
 package com.eipna.centsation.data.local;
 
-import static com.eipna.centsation.data.local.DbContract.*;
-
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-
 import com.eipna.centsation.domain.model.Transaction;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.eipna.centsation.data.local.DbContract.*;
 
 /** Raw SQL for the transactions table. */
 @Singleton

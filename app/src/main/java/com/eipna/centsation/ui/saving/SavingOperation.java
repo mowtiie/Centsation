@@ -6,11 +6,5 @@ public enum SavingOperation {
     SHARE,
     ARCHIVE,
     UNARCHIVE,
-    DELETE;
-
-    private static SavingOperation[] operations;
-
-    static {
-        operations = values();
-    }
+    DELETE
 }

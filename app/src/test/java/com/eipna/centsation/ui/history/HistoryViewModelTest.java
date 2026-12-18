@@ -1,24 +1,22 @@
 package com.eipna.centsation.ui.history;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-
 import androidx.annotation.NonNull;
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
-
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.model.Transaction;
 import com.eipna.centsation.domain.model.TransactionType;
 import com.eipna.centsation.domain.repository.TransactionRepository;
 import com.eipna.centsation.domain.usecase.FakeSavingRepository;
 import com.eipna.centsation.ui.TestExecutors;
-
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 public class HistoryViewModelTest {
 

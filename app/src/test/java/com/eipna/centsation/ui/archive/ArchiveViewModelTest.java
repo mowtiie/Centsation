@@ -1,11 +1,6 @@
 package com.eipna.centsation.ui.archive;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
-
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.usecase.DeleteSaving;
 import com.eipna.centsation.domain.usecase.FakeDeadlineScheduler;
@@ -14,10 +9,13 @@ import com.eipna.centsation.domain.usecase.FixedTimeSource;
 import com.eipna.centsation.domain.usecase.GetSavings;
 import com.eipna.centsation.domain.usecase.SetArchived;
 import com.eipna.centsation.ui.TestExecutors;
-
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class ArchiveViewModelTest {
 

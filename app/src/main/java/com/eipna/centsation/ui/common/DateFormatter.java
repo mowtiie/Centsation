@@ -1,14 +1,12 @@
 package com.eipna.centsation.ui.common;
 
 import androidx.annotation.NonNull;
-
 import com.eipna.centsation.domain.repository.DisplaySettings;
 
+import javax.inject.Inject;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
-
-import javax.inject.Inject;
 
 public class DateFormatter {
 

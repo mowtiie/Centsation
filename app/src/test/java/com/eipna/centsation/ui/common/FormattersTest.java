@@ -1,15 +1,9 @@
 package com.eipna.centsation.ui.common;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-
 import androidx.annotation.NonNull;
-
 import com.eipna.centsation.domain.model.Currency;
 import com.eipna.centsation.domain.model.DateFormat;
 import com.eipna.centsation.domain.repository.DisplaySettings;
-
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -17,6 +11,10 @@ import org.junit.Test;
 import java.util.Calendar;
 import java.util.Locale;
 import java.util.TimeZone;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class FormattersTest {
 

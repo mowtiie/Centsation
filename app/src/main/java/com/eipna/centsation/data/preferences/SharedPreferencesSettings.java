@@ -2,10 +2,8 @@ package com.eipna.centsation.data.preferences;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-
 import androidx.annotation.NonNull;
 import androidx.preference.PreferenceManager;
-
 import com.eipna.centsation.domain.model.Contrast;
 import com.eipna.centsation.domain.model.Currency;
 import com.eipna.centsation.domain.model.DateFormat;
@@ -14,11 +12,10 @@ import com.eipna.centsation.domain.model.Theme;
 import com.eipna.centsation.domain.repository.AppearanceSettings;
 import com.eipna.centsation.domain.repository.DisplaySettings;
 import com.eipna.centsation.domain.repository.SortSettings;
+import dagger.hilt.android.qualifiers.ApplicationContext;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
-
-import dagger.hilt.android.qualifiers.ApplicationContext;
 
 /**
  * Backs all three settings interfaces with the default SharedPreferences file, the same one the

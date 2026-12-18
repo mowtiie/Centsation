@@ -1,15 +1,13 @@
 package com.eipna.centsation.data.repository;
 
 import androidx.annotation.NonNull;
-
 import com.eipna.centsation.data.local.TransactionDao;
 import com.eipna.centsation.domain.model.Transaction;
 import com.eipna.centsation.domain.repository.TransactionRepository;
 
-import java.util.List;
-
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.util.List;
 
 @Singleton
 public class TransactionRepositoryImpl implements TransactionRepository {

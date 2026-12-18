@@ -1,9 +1,7 @@
 package com.eipna.centsation.ui.common;
 
 import android.content.Context;
-
 import androidx.annotation.NonNull;
-
 import com.eipna.centsation.R;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 

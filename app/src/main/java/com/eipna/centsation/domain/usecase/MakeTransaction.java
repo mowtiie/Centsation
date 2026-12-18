@@ -1,7 +1,6 @@
 package com.eipna.centsation.domain.usecase;
 
 import androidx.annotation.NonNull;
-
 import com.eipna.centsation.domain.model.AmountValidator;
 import com.eipna.centsation.domain.model.TransactionType;
 import com.eipna.centsation.domain.repository.SavingRepository;

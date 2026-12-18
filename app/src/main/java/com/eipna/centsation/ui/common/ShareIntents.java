@@ -2,7 +2,6 @@ package com.eipna.centsation.ui.common;
 
 import android.content.Context;
 import android.content.Intent;
-
 import androidx.annotation.NonNull;
 
 public final class ShareIntents {

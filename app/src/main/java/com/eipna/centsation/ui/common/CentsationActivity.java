@@ -3,7 +3,6 @@ package com.eipna.centsation.ui.common;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
-
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -12,7 +11,6 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-
 import com.eipna.centsation.domain.repository.AppearanceSettings;
 
 import javax.inject.Inject;

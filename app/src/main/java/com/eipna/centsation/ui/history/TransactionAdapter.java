@@ -3,13 +3,11 @@ package com.eipna.centsation.ui.history;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-
 import androidx.annotation.AttrRes;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
-
 import com.eipna.centsation.R;
 import com.eipna.centsation.domain.model.Transaction;
 import com.eipna.centsation.ui.common.DateFormatter;
@@ -77,7 +75,9 @@ public class TransactionAdapter extends ListAdapter<Transaction, TransactionAdap
                     ? com.google.android.material.R.attr.colorOnPrimaryContainer
                     : com.google.android.material.R.attr.colorOnTertiaryContainer));
 
-            amount.setText((credit ? "+" : "-") + money.format(transaction.getAmount()));
+            amount.setText(itemView.getContext().getString(
+                    credit ? R.string.transaction_amount_credit : R.string.transaction_amount_debit,
+                    money.format(transaction.getAmount())));
             date.setText(dates.formatTimestamp(transaction.getDate()));
         }
 

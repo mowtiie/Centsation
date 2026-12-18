@@ -10,7 +10,6 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Toast;
-
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -18,7 +17,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.view.MenuCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
-
 import com.eipna.centsation.R;
 import com.eipna.centsation.data.platform.CrashReportStore;
 import com.eipna.centsation.databinding.ActivityMainBinding;
@@ -43,13 +41,11 @@ import com.google.android.material.radiobutton.MaterialRadioButton;
 import com.google.android.material.shape.MaterialShapeDrawable;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
-
-import java.util.List;
-import java.util.Objects;
+import dagger.hilt.android.AndroidEntryPoint;
 
 import javax.inject.Inject;
-
-import dagger.hilt.android.AndroidEntryPoint;
+import java.util.List;
+import java.util.Objects;
 
 @AndroidEntryPoint
 public class MainActivity extends CentsationActivity implements SavingAdapter.Listener {

@@ -1,12 +1,6 @@
 package com.eipna.centsation.ui.main;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
-
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.model.SortCriteria;
 import com.eipna.centsation.domain.usecase.DeleteSaving;
@@ -17,13 +11,17 @@ import com.eipna.centsation.domain.usecase.GetSavings;
 import com.eipna.centsation.domain.usecase.MakeTransaction;
 import com.eipna.centsation.domain.usecase.SetArchived;
 import com.eipna.centsation.ui.TestExecutors;
-
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 public class MainViewModelTest {
 

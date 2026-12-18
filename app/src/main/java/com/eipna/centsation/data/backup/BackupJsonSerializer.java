@@ -1,24 +1,21 @@
 package com.eipna.centsation.data.backup;
 
-import static com.eipna.centsation.data.local.DbContract.*;
-
 import androidx.annotation.NonNull;
-
 import com.eipna.centsation.domain.model.BackupData;
 import com.eipna.centsation.domain.model.BackupFormatException;
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.model.Transaction;
 import com.eipna.centsation.domain.model.TransactionType;
 import com.eipna.centsation.domain.model.UnsupportedBackupVersionException;
-
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.inject.Inject;
+import static com.eipna.centsation.data.local.DbContract.*;
 
 /**
  * Converts between {@link BackupData} and the backup JSON text. No Android or storage code, so it

@@ -3,10 +3,8 @@ package com.eipna.centsation.ui.archive;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.View;
-
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
-
 import com.eipna.centsation.databinding.ActivityArchiveBinding;
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.ui.common.CentsationActivity;
@@ -17,10 +15,9 @@ import com.eipna.centsation.ui.history.HistoryActivity;
 import com.eipna.centsation.ui.saving.SavingAdapter;
 import com.eipna.centsation.ui.saving.SavingOperation;
 import com.google.android.material.shape.MaterialShapeDrawable;
+import dagger.hilt.android.AndroidEntryPoint;
 
 import java.util.List;
-
-import dagger.hilt.android.AndroidEntryPoint;
 
 @AndroidEntryPoint
 public class ArchiveActivity extends CentsationActivity implements SavingAdapter.Listener {

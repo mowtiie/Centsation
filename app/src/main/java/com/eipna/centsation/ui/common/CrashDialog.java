@@ -7,11 +7,9 @@ import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Toast;
-
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-
 import com.eipna.centsation.R;
 import com.eipna.centsation.data.platform.CrashReportStore;
 import com.google.android.material.button.MaterialButton;

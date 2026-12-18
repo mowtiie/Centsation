@@ -1,15 +1,13 @@
 package com.eipna.centsation.domain.usecase;
 
 import androidx.annotation.NonNull;
-
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.model.SortCriteria;
 import com.eipna.centsation.domain.repository.SavingRepository;
 
+import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
-
-import javax.inject.Inject;
 
 public class GetSavings {
 

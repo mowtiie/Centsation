@@ -1,14 +1,12 @@
 package com.eipna.centsation.data.local;
 
-import static com.eipna.centsation.data.local.DbContract.*;
-
 import android.database.Cursor;
-
 import androidx.annotation.Nullable;
-
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.model.Transaction;
 import com.eipna.centsation.domain.model.TransactionType;
+
+import static com.eipna.centsation.data.local.DbContract.*;
 
 /** The only place a database row becomes a model object. */
 final class CursorMappers {

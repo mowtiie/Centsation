@@ -1,10 +1,9 @@
 package com.eipna.centsation;
 
-import dagger.hilt.android.HiltAndroidApp;
 import android.app.Application;
-
-import com.eipna.centsation.domain.repository.DeadlineNotifier;
 import com.eipna.centsation.data.platform.CrashHandler;
+import com.eipna.centsation.domain.repository.DeadlineNotifier;
+import dagger.hilt.android.HiltAndroidApp;
 
 import javax.inject.Inject;
 

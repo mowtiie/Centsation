@@ -3,17 +3,14 @@ package com.eipna.centsation.ui.history;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
-
 import com.eipna.centsation.di.IoExecutor;
 import com.eipna.centsation.domain.model.Transaction;
 import com.eipna.centsation.domain.repository.TransactionRepository;
-
-import java.util.List;
-import java.util.concurrent.Executor;
+import dagger.hilt.android.lifecycle.HiltViewModel;
 
 import javax.inject.Inject;
-
-import dagger.hilt.android.lifecycle.HiltViewModel;
+import java.util.List;
+import java.util.concurrent.Executor;
 
 @HiltViewModel
 public class HistoryViewModel extends ViewModel {

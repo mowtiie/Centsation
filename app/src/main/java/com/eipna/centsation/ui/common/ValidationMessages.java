@@ -1,10 +1,8 @@
 package com.eipna.centsation.ui.common;
 
 import android.content.Context;
-
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-
 import com.eipna.centsation.R;
 import com.eipna.centsation.domain.model.AmountValidator;
 

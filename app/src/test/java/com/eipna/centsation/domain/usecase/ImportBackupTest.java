@@ -1,16 +1,15 @@
 package com.eipna.centsation.domain.usecase;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
 import com.eipna.centsation.domain.model.BackupFormatException;
 import com.eipna.centsation.domain.model.ImportResult;
 import com.eipna.centsation.domain.model.Saving;
-
 import org.junit.Test;
 
 import java.util.Arrays;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 public class ImportBackupTest {
 

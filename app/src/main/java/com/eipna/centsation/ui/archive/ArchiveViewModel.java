@@ -3,19 +3,16 @@ package com.eipna.centsation.ui.archive;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
-
 import com.eipna.centsation.di.IoExecutor;
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.usecase.DeleteSaving;
 import com.eipna.centsation.domain.usecase.GetSavings;
 import com.eipna.centsation.domain.usecase.SetArchived;
-
-import java.util.List;
-import java.util.concurrent.Executor;
+import dagger.hilt.android.lifecycle.HiltViewModel;
 
 import javax.inject.Inject;
-
-import dagger.hilt.android.lifecycle.HiltViewModel;
+import java.util.List;
+import java.util.concurrent.Executor;
 
 @HiltViewModel
 public class ArchiveViewModel extends ViewModel {

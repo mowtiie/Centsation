@@ -1,11 +1,9 @@
 package com.eipna.centsation.ui.common;
 
 import android.app.Activity;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.StyleRes;
 import androidx.appcompat.app.AppCompatDelegate;
-
 import com.eipna.centsation.R;
 import com.eipna.centsation.domain.model.Contrast;
 import com.eipna.centsation.domain.model.Theme;

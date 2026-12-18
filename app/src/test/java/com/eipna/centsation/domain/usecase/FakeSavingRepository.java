@@ -2,7 +2,6 @@ package com.eipna.centsation.domain.usecase;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.model.Transaction;
 import com.eipna.centsation.domain.model.TransactionType;

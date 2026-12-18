@@ -2,10 +2,8 @@ package com.eipna.centsation.data.repository;
 
 import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-
 import com.eipna.centsation.data.local.CentsationDatabase;
 import com.eipna.centsation.data.local.SavingDao;
 import com.eipna.centsation.data.local.TransactionDao;
@@ -14,13 +12,12 @@ import com.eipna.centsation.domain.model.Transaction;
 import com.eipna.centsation.domain.model.TransactionType;
 import com.eipna.centsation.domain.repository.SavingRepository;
 
+import javax.inject.Inject;
+import javax.inject.Singleton;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
 
 @Singleton
 public class SavingRepositoryImpl implements SavingRepository {

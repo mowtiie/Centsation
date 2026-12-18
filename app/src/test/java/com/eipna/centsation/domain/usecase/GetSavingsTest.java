@@ -1,11 +1,10 @@
 package com.eipna.centsation.domain.usecase;
 
-import static org.junit.Assert.assertEquals;
-
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.model.SortCriteria;
-
 import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
 
 public class GetSavingsTest {
 

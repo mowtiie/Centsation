@@ -1,6 +1,5 @@
 package com.eipna.centsation.ui.settings;
 
-import com.eipna.centsation.ui.common.CentsationActivity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -8,7 +7,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
-
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -20,7 +18,6 @@ import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
-
 import com.eipna.centsation.R;
 import com.eipna.centsation.databinding.ActivitySettingsBinding;
 import com.eipna.centsation.domain.model.Currency;
@@ -30,7 +27,6 @@ import com.eipna.centsation.ui.common.Event;
 import com.eipna.centsation.ui.common.ThemeApplier;
 import com.google.android.material.color.DynamicColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-
 import dagger.hilt.android.AndroidEntryPoint;
 
 @AndroidEntryPoint
