@@ -2,6 +2,7 @@
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     style="?attr/materialCardViewFilledStyle"
     android:id="@+id/transaction_parent"
     app:cardUseCompatPadding="true"
@@ -18,7 +19,7 @@
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/transaction_amount"
-            android:text="Transaction Amount"
+            tools:text="Transaction Amount"
             android:textAppearance="?attr/textAppearanceTitleLarge"
             android:fontFamily="serif"
             android:textColor="?attr/colorOnPrimaryContainer"
@@ -29,7 +30,7 @@
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/transaction_date"
-            android:text="Transaction Date"
+            tools:text="Transaction Date"
             android:layout_below="@id/transaction_amount"
             android:layout_alignParentStart="true"
             android:layout_marginTop="7dp"

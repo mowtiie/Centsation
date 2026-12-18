@@ -9,11 +9,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Records which alarms would be scheduled or cancelled. */
-class FakeDeadlineScheduler implements DeadlineScheduler {
+public class FakeDeadlineScheduler implements DeadlineScheduler {
 
-    final List<String> scheduled = new ArrayList<>();
-    final List<String> cancelled = new ArrayList<>();
-    boolean failOnSchedule;
+    public final List<String> scheduled = new ArrayList<>();
+    public final List<String> cancelled = new ArrayList<>();
+    public boolean failOnSchedule;
 
     @Override
     public void schedule(@NonNull Saving saving) {

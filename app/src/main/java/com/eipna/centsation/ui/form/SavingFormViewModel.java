@@ -1,0 +1,144 @@
+package com.eipna.centsation.ui.form;
+
+import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
+
+import com.eipna.centsation.di.IoExecutor;
+import com.eipna.centsation.domain.model.AmountValidator;
+import com.eipna.centsation.domain.model.Saving;
+import com.eipna.centsation.domain.usecase.CreateSaving;
+import com.eipna.centsation.domain.usecase.GetSaving;
+import com.eipna.centsation.domain.usecase.UpdateSaving;
+import com.eipna.centsation.ui.common.Event;
+
+import java.util.concurrent.Executor;
+
+import javax.inject.Inject;
+
+import dagger.hilt.android.lifecycle.HiltViewModel;
+
+/** Drives the screen that creates a saving, or edits one when started with its ID. */
+@HiltViewModel
+public class SavingFormViewModel extends ViewModel {
+
+    public enum Outcome {SAVED, SAVE_FAILED, NOT_FOUND}
+
+    /** What is wrong with the form; a null error means that field is fine. */
+    public static final class Validation {
+        public final boolean nameRequired;
+        @Nullable
+        public final AmountValidator.Error currentSavingError;
+        @Nullable
+        public final AmountValidator.Error goalError;
+
+        Validation(boolean nameRequired, @Nullable AmountValidator.Error currentSavingError, @Nullable AmountValidator.Error goalError) {
+            this.nameRequired = nameRequired;
+            this.currentSavingError = currentSavingError;
+            this.goalError = goalError;
+        }
+
+        public boolean isValid() {
+            return !nameRequired && currentSavingError == null && goalError == null;
+        }
+    }
+
+    private final GetSaving getSaving;
+    private final CreateSaving createSaving;
+    private final UpdateSaving updateSaving;
+    private final Executor ioExecutor;
+
+    private final MutableLiveData<Long> deadline = new MutableLiveData<>(Saving.NO_DEADLINE);
+    private final MutableLiveData<Event<Saving>> loaded = new MutableLiveData<>();
+    private final MutableLiveData<Validation> validation = new MutableLiveData<>();
+    private final MutableLiveData<Event<Outcome>> outcomes = new MutableLiveData<>();
+
+    private boolean started;
+    private boolean saving;
+    @Nullable
+    private String savingID;
+
+    @Inject
+    public SavingFormViewModel(GetSaving getSaving, CreateSaving createSaving, UpdateSaving updateSaving,
+                               @IoExecutor Executor ioExecutor) {
+        this.getSaving = getSaving;
+        this.createSaving = createSaving;
+        this.updateSaving = updateSaving;
+        this.ioExecutor = ioExecutor;
+    }
+
+    /** Call once from onCreate; later calls (after rotation) do nothing. Null means "create". */
+    public void start(@Nullable String savingID) {
+        if (started) return;
+        started = true;
+        this.savingID = savingID;
+        if (savingID == null) return;
+
+        ioExecutor.execute(() -> {
+            Saving stored = getSaving.execute(savingID);
+            if (stored == null) {
+                outcomes.postValue(new Event<>(Outcome.NOT_FOUND));
+                return;
+            }
+            deadline.postValue(stored.getDeadline());
+            loaded.postValue(new Event<>(stored));
+        });
+    }
+
+    public boolean isEditing() {
+        return savingID != null;
+    }
+
+    /** The chosen deadline, or {@link Saving#NO_DEADLINE}. */
+    public LiveData<Long> getDeadline() {
+        return deadline;
+    }
+
+    public void setDeadline(long millis) {
+        deadline.setValue(millis);
+    }
+
+    /** The saving to fill the fields with, delivered once when editing. */
+    public LiveData<Event<Saving>> getLoaded() {
+        return loaded;
+    }
+
+    public LiveData<Validation> getValidation() {
+        return validation;
+    }
+
+    public LiveData<Event<Outcome>> getOutcomes() {
+        return outcomes;
+    }
+
+    /**
+     * Checks the fields and stores the saving. The opening balance is only read when creating.
+     */
+    public void save(String name, @Nullable String currentSavingText, String goalText, @Nullable String notes) {
+        if (saving) return;
+
+        String trimmedName = name == null ? "" : name.trim();
+        boolean editing = isEditing();
+        AmountValidator.Result current = editing ? null : AmountValidator.validate(currentSavingText, AmountValidator.Rule.NON_NEGATIVE);
+        AmountValidator.Result goal = AmountValidator.validate(goalText, AmountValidator.Rule.POSITIVE);
+
+        Validation result = new Validation(
+                trimmedName.isEmpty(),
+                current == null ? null : current.getError(),
+                goal.getError());
+        validation.setValue(result);
+        if (!result.isValid()) return;
+
+        saving = true;
+        Long picked = deadline.getValue();
+        long deadlineMillis = picked == null ? Saving.NO_DEADLINE : picked;
+        ioExecutor.execute(() -> {
+            boolean stored = editing
+                    ? updateSaving.execute(savingID, trimmedName, goal.getValue(), notes, deadlineMillis)
+                    : createSaving.execute(trimmedName, current.getValue(), goal.getValue(), notes, deadlineMillis);
+            if (!stored) saving = false;
+            outcomes.postValue(new Event<>(stored ? Outcome.SAVED : Outcome.SAVE_FAILED));
+        });
+    }
+}

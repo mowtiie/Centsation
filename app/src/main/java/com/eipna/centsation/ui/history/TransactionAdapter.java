@@ -1,0 +1,88 @@
+package com.eipna.centsation.ui.history;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.AttrRes;
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.eipna.centsation.R;
+import com.eipna.centsation.domain.model.Transaction;
+import com.eipna.centsation.ui.common.DateFormatter;
+import com.eipna.centsation.ui.common.MoneyFormatter;
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.textview.MaterialTextView;
+
+public class TransactionAdapter extends ListAdapter<Transaction, TransactionAdapter.ViewHolder> {
+
+    private static final DiffUtil.ItemCallback<Transaction> DIFF_CALLBACK =
+            new DiffUtil.ItemCallback<Transaction>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull Transaction oldItem, @NonNull Transaction newItem) {
+                    return oldItem.getID() == newItem.getID();
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull Transaction oldItem, @NonNull Transaction newItem) {
+                    return oldItem.equals(newItem);
+                }
+            };
+
+    private final MoneyFormatter moneyFormatter;
+    private final DateFormatter dateFormatter;
+
+    public TransactionAdapter(MoneyFormatter moneyFormatter, DateFormatter dateFormatter) {
+        super(DIFF_CALLBACK);
+        this.moneyFormatter = moneyFormatter;
+        this.dateFormatter = dateFormatter;
+    }
+
+    @NonNull
+    @Override
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View transactionView = LayoutInflater.from(parent.getContext()).inflate(R.layout.recycler_transaction, parent, false);
+        return new ViewHolder(transactionView);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        holder.bind(getItem(position), moneyFormatter, dateFormatter);
+    }
+
+    public static class ViewHolder extends RecyclerView.ViewHolder {
+
+        private final MaterialCardView parent;
+        private final MaterialTextView amount, date;
+
+        public ViewHolder(@NonNull View itemView) {
+            super(itemView);
+            parent = itemView.findViewById(R.id.transaction_parent);
+            amount = itemView.findViewById(R.id.transaction_amount);
+            date = itemView.findViewById(R.id.transaction_date);
+        }
+
+        public void bind(Transaction transaction, MoneyFormatter money, DateFormatter dates) {
+            boolean credit = transaction.getType().isCredit();
+
+            // Theme attributes, not fixed colors, so dynamic color and the contrast levels apply.
+            parent.setCardBackgroundColor(color(credit
+                    ? com.google.android.material.R.attr.colorPrimaryContainer
+                    : com.google.android.material.R.attr.colorTertiaryContainer));
+            amount.setTextColor(color(credit
+                    ? com.google.android.material.R.attr.colorOnPrimaryContainer
+                    : com.google.android.material.R.attr.colorOnTertiaryContainer));
+
+            amount.setText((credit ? "+" : "-") + money.format(transaction.getAmount()));
+            date.setText(dates.formatTimestamp(transaction.getDate()));
+        }
+
+        private int color(@AttrRes int attribute) {
+            return MaterialColors.getColor(itemView, attribute);
+        }
+    }
+}

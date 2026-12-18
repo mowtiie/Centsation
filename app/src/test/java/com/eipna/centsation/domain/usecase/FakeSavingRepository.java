@@ -14,10 +14,10 @@ import java.util.List;
 import java.util.Map;
 
 /** In-memory repository that follows the same rules as the SQLite implementation. */
-class FakeSavingRepository implements SavingRepository {
+public class FakeSavingRepository implements SavingRepository {
 
-    final Map<String, Saving> stored = new LinkedHashMap<>();
-    final List<Transaction> transactions = new ArrayList<>();
+    public final Map<String, Saving> stored = new LinkedHashMap<>();
+    public final List<Transaction> transactions = new ArrayList<>();
 
     @Override
     public boolean create(@NonNull Saving saving) {

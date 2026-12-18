@@ -4,7 +4,7 @@ import dagger.hilt.android.HiltAndroidApp;
 import android.app.Application;
 
 import com.eipna.centsation.domain.repository.DeadlineNotifier;
-import com.eipna.centsation.util.CrashHandler;
+import com.eipna.centsation.data.platform.CrashHandler;
 
 import javax.inject.Inject;
 

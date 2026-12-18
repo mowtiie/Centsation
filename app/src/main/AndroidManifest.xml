@@ -19,7 +19,7 @@
         android:theme="@style/Theme.Centsation"
         tools:targetApi="33">
         <activity
-            android:name=".ui.activities.MainActivity"
+            android:name=".ui.main.MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -28,29 +28,25 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".ui.activities.AboutActivity"
+            android:name=".ui.about.AboutActivity"
             android:exported="false"
-            android:parentActivityName=".ui.activities.MainActivity" />
+            android:parentActivityName=".ui.main.MainActivity" />
         <activity
-            android:name=".ui.activities.ArchiveActivity"
+            android:name=".ui.archive.ArchiveActivity"
             android:exported="false"
-            android:parentActivityName=".ui.activities.MainActivity" />
+            android:parentActivityName=".ui.main.MainActivity" />
         <activity
-            android:name=".ui.activities.CreateActivity"
+            android:name=".ui.form.SavingFormActivity"
             android:exported="false"
-            android:parentActivityName=".ui.activities.MainActivity" />
+            android:parentActivityName=".ui.main.MainActivity" />
         <activity
-            android:name=".ui.activities.EditActivity"
+            android:name=".ui.history.HistoryActivity"
             android:exported="false"
-            android:parentActivityName=".ui.activities.MainActivity" />
+            android:parentActivityName=".ui.main.MainActivity" />
         <activity
-            android:name=".ui.activities.HistoryActivity"
+            android:name=".ui.settings.SettingsActivity"
             android:exported="false"
-            android:parentActivityName=".ui.activities.MainActivity" />
-        <activity
-            android:name=".ui.activities.SettingsActivity"
-            android:exported="false"
-            android:parentActivityName=".ui.activities.MainActivity" />
+            android:parentActivityName=".ui.main.MainActivity" />
 
         <receiver
             android:name=".receiver.DeadlineReceiver"

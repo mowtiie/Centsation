@@ -2,9 +2,9 @@ package com.eipna.centsation.domain.usecase;
 
 import com.eipna.centsation.domain.time.TimeSource;
 
-class FixedTimeSource implements TimeSource {
+public class FixedTimeSource implements TimeSource {
 
-    static final long NOW = 1_000_000L;
+    public static final long NOW = 1_000_000L;
 
     @Override
     public long now() {

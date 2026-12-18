@@ -11,14 +11,16 @@ import com.eipna.centsation.domain.repository.BackupRepository;
 import java.io.IOException;
 import java.util.Collections;
 
-class FakeBackupRepository implements BackupRepository {
+public class FakeBackupRepository implements BackupRepository {
 
-    int exportCalls;
-    ImportResult nextImport = new ImportResult(Collections.emptyList(), 0);
-    BackupFormatException importFailure;
+    public int exportCalls;
+    public ImportResult nextImport = new ImportResult(Collections.emptyList(), 0);
+    public BackupFormatException importFailure;
+    public IOException exportFailure;
 
     @Override
     public void export(@NonNull Uri destination) throws IOException {
+        if (exportFailure != null) throw exportFailure;
         exportCalls++;
     }
 

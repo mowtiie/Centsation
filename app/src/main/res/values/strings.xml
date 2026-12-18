@@ -26,6 +26,13 @@
     <string name="field_error_not_positive">Amount must be greater than zero</string>
     <string name="field_error_too_large">Amount is too large</string>
 
+    <string name="saving_out_of">out of</string>
+    <string name="saving_deadline">Deadline: %1$s</string>
+    <string name="saving_percent">(%1$d%%)</string>
+    <string name="deadline_picker_title">Select deadline date</string>
+    <string name="field_helper_optional">This field is optional</string>
+    <string name="toast_transaction_failed">Could not complete the transaction</string>
+
     <string name="toast_import_skipped_history">Imported, but some history entries could not be read</string>
     <string name="toast_import_unsupported_version">This backup was made by a newer version of Centsation</string>
     <string name="toast_save_failed">Could not save. Please try again.</string>

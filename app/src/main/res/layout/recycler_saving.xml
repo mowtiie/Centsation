@@ -24,7 +24,7 @@
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/saving_name"
-            android:text="Saving Name"
+            tools:text="Saving Name"
             android:textAppearance="?attr/textAppearanceTitleLarge"
             android:textColor="?attr/colorPrimary"
             android:ellipsize="end"
@@ -43,7 +43,7 @@
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/saving_current_saving"
-                android:text="1000.0"
+                tools:text="1000.0"
                 android:textColor="?attr/colorOnSurface"
                 android:textAppearance="?attr/textAppearanceBodyLarge"
                 android:layout_width="wrap_content"
@@ -51,7 +51,7 @@
                 tools:ignore="HardcodedText" />
 
             <com.google.android.material.textview.MaterialTextView
-                android:text="out of"
+                android:text="@string/saving_out_of"
                 android:textColor="?attr/colorOnSurface"
                 android:textAppearance="?attr/textAppearanceBodyLarge"
                 android:layout_marginEnd="4dp"
@@ -62,7 +62,7 @@
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/saving_goal"
-                android:text="1000.0"
+                tools:text="1000.0"
                 android:textColor="?attr/colorOnSurface"
                 android:textAppearance="?attr/textAppearanceBodyLarge"
                 android:layout_marginEnd="4dp"
@@ -72,7 +72,7 @@
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/saving_percent"
-                android:text="(100.0%)"
+                tools:text="(100.0%)"
                 android:textColor="?attr/colorOnSurface"
                 android:textAppearance="?attr/textAppearanceBodyLarge"
                 android:layout_width="wrap_content"
@@ -82,7 +82,7 @@
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/saving_deadline"
-            android:text="Deadline: 04/11/2025"
+            tools:text="Deadline: 04/11/2025"
             android:textColor="?attr/colorOnSurface"
             android:textAppearance="?attr/textAppearanceBodyLarge"
             android:layout_marginBottom="12dp"
