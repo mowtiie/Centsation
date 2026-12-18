@@ -1,5 +1,6 @@
 package com.eipna.centsation.ui.activities;
 
+import dagger.hilt.android.AndroidEntryPoint;
 import android.os.Bundle;
 import android.view.MenuItem;
 
@@ -11,7 +12,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.eipna.centsation.data.Database;
+import com.eipna.centsation.data.local.DbContract;
 import com.eipna.centsation.data.transaction.Transaction;
 import com.eipna.centsation.databinding.ActivityHistoryBinding;
 import com.eipna.centsation.ui.adapters.TransactionAdapter;
@@ -19,6 +20,7 @@ import com.eipna.centsation.ui.viewmodel.HistoryViewModel;
 
 import java.util.List;
 
+@AndroidEntryPoint
 public class HistoryActivity extends CentsationActivity {
 
     private ActivityHistoryBinding binding;
@@ -42,7 +44,7 @@ public class HistoryActivity extends CentsationActivity {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
-        String selectedSavingID = getIntent().getStringExtra(Database.COLUMN_SAVING_ID);
+        String selectedSavingID = getIntent().getStringExtra(DbContract.COLUMN_SAVING_ID);
 
         viewModel = new ViewModelProvider(this).get(HistoryViewModel.class);
         viewModel.setSavingID(selectedSavingID);

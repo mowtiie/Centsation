@@ -1,5 +1,7 @@
 package com.eipna.centsation.ui.activities;
 
+import javax.inject.Inject;
+import dagger.hilt.android.AndroidEntryPoint;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -23,7 +25,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.eipna.centsation.R;
 import com.eipna.centsation.data.Currency;
 import com.eipna.centsation.data.saving.Saving;
-import com.eipna.centsation.data.saving.SavingRepository;
+import com.eipna.centsation.domain.repository.SavingRepository;
 import com.eipna.centsation.databinding.ActivityCreateBinding;
 import com.eipna.centsation.util.AlarmSetter;
 import com.eipna.centsation.util.DateParser;
@@ -36,10 +38,12 @@ import java.util.Calendar;
 import java.util.Objects;
 import java.util.UUID;
 
+@AndroidEntryPoint
 public class CreateActivity extends CentsationActivity {
 
     private ActivityCreateBinding binding;
-    private SavingRepository savingRepository;
+    @Inject
+    SavingRepository savingRepository;
     private long selectedDeadline;
     private String selectedCurrencySymbol;
 
@@ -69,7 +73,6 @@ public class CreateActivity extends CentsationActivity {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
-        savingRepository = new SavingRepository(this);
         selectedDeadline = AlarmSetter.NO_ALARM;
 
         selectedCurrencySymbol = Currency.getSymbol(preferenceUtil.getCurrency());

@@ -1,5 +1,7 @@
 package com.eipna.centsation.ui.viewmodel;
 
+import javax.inject.Inject;
+import dagger.hilt.android.lifecycle.HiltViewModel;
 import android.app.Application;
 
 import androidx.annotation.NonNull;
@@ -8,22 +10,24 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.eipna.centsation.data.saving.Saving;
-import com.eipna.centsation.data.saving.SavingRepository;
+import com.eipna.centsation.domain.repository.SavingRepository;
 import com.eipna.centsation.util.AlarmSetter;
 
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+@HiltViewModel
 public class ArchiveViewModel extends AndroidViewModel {
 
     private final SavingRepository savingRepository;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final MutableLiveData<List<Saving>> savingsLiveData = new MutableLiveData<>();
 
-    public ArchiveViewModel(@NonNull Application application) {
+    @Inject
+    public ArchiveViewModel(@NonNull Application application, SavingRepository savingRepository) {
         super(application);
-        savingRepository = new SavingRepository(application);
+        this.savingRepository = savingRepository;
     }
 
     public LiveData<List<Saving>> getSavings() {
@@ -50,7 +54,7 @@ public class ArchiveViewModel extends AndroidViewModel {
         Saving unarchived = new Saving(saving);
         unarchived.setIsArchived(Saving.NOT_ARCHIVE);
         executor.execute(() -> {
-            savingRepository.edit(unarchived);
+            savingRepository.update(unarchived);
             loadSavingsBlocking();
         });
     }

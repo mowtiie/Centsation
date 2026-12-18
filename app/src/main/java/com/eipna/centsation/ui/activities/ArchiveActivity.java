@@ -1,5 +1,6 @@
 package com.eipna.centsation.ui.activities;
 
+import dagger.hilt.android.AndroidEntryPoint;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
@@ -13,7 +14,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.eipna.centsation.R;
-import com.eipna.centsation.data.Database;
+import com.eipna.centsation.data.local.DbContract;
 import com.eipna.centsation.data.saving.Saving;
 import com.eipna.centsation.data.saving.SavingOperation;
 import com.eipna.centsation.databinding.ActivityArchiveBinding;
@@ -24,6 +25,7 @@ import com.google.android.material.shape.MaterialShapeDrawable;
 
 import java.util.List;
 
+@AndroidEntryPoint
 public class ArchiveActivity extends CentsationActivity implements SavingAdapter.Listener {
 
     private ActivityArchiveBinding binding;
@@ -83,7 +85,7 @@ public class ArchiveActivity extends CentsationActivity implements SavingAdapter
     public void onClick(int position) {
         Saving selectedSaving = savingAdapter.getSavingAt(position);
         Intent editIntent = new Intent(this, EditActivity.class);
-        editIntent.putExtra(Database.COLUMN_SAVING_ID, selectedSaving.getID());
+        editIntent.putExtra(DbContract.COLUMN_SAVING_ID, selectedSaving.getID());
         startActivity(editIntent);
     }
 
@@ -117,7 +119,7 @@ public class ArchiveActivity extends CentsationActivity implements SavingAdapter
 
     private void showHistoryActivity(Saving saving) {
         Intent historyIntent = new Intent(this, HistoryActivity.class);
-        historyIntent.putExtra(Database.COLUMN_SAVING_ID, saving.getID());
+        historyIntent.putExtra(DbContract.COLUMN_SAVING_ID, saving.getID());
         startActivity(historyIntent);
     }
 }

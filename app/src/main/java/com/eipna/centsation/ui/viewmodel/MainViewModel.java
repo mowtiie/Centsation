@@ -1,5 +1,7 @@
 package com.eipna.centsation.ui.viewmodel;
 
+import javax.inject.Inject;
+import dagger.hilt.android.lifecycle.HiltViewModel;
 import android.app.Application;
 
 import androidx.annotation.NonNull;
@@ -8,7 +10,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.eipna.centsation.data.saving.Saving;
-import com.eipna.centsation.data.saving.SavingRepository;
+import com.eipna.centsation.domain.repository.SavingRepository;
 import com.eipna.centsation.data.saving.SavingSort;
 import com.eipna.centsation.data.transaction.TransactionType;
 import com.eipna.centsation.util.AlarmSetter;
@@ -20,6 +22,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+@HiltViewModel
 public class MainViewModel extends AndroidViewModel {
 
     private final SavingRepository savingRepository;
@@ -32,10 +35,11 @@ public class MainViewModel extends AndroidViewModel {
     private volatile String sortCriteria;
     private volatile boolean isSortAscending;
 
-    public MainViewModel(@NonNull Application application) {
+    @Inject
+    public MainViewModel(@NonNull Application application, SavingRepository savingRepository, PreferenceUtil preferences) {
         super(application);
-        savingRepository = new SavingRepository(application);
-        preferences = new PreferenceUtil(application);
+        this.savingRepository = savingRepository;
+        this.preferences = preferences;
         sortCriteria = preferences.getSortCriteria();
         isSortAscending = preferences.getSortOrder();
     }
@@ -113,27 +117,22 @@ public class MainViewModel extends AndroidViewModel {
         Saving archived = new Saving(saving);
         archived.setIsArchived(Saving.IS_ARCHIVE);
         executor.execute(() -> {
-            savingRepository.edit(archived);
+            savingRepository.update(archived);
             loadSavingsBlocking();
         });
     }
 
     public void deposit(Saving saving, double amount) {
-        Saving updated = new Saving(saving);
-        updated.setCurrentSaving(saving.getCurrentSaving() + amount);
         executor.execute(() -> {
-            savingRepository.makeTransaction(updated, amount, TransactionType.DEPOSIT);
+            savingRepository.applyTransaction(saving.getID(), amount, TransactionType.DEPOSIT);
             loadSavingsBlocking();
         });
     }
 
     public boolean withdraw(Saving saving, double amount) {
-        double newBalance = saving.getCurrentSaving() - amount;
-        if (newBalance < 0) return false;
-        Saving updated = new Saving(saving);
-        updated.setCurrentSaving(newBalance);
+        if (saving.getCurrentSaving() - amount < 0) return false;
         executor.execute(() -> {
-            savingRepository.makeTransaction(updated, amount, TransactionType.WITHDRAW);
+            savingRepository.applyTransaction(saving.getID(), amount, TransactionType.WITHDRAW);
             loadSavingsBlocking();
         });
         return true;

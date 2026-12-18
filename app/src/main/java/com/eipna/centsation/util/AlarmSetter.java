@@ -5,7 +5,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 
-import com.eipna.centsation.data.Database;
+import com.eipna.centsation.data.local.DbContract;
 import com.eipna.centsation.data.saving.Saving;
 import com.eipna.centsation.receiver.DeadlineReceiver;
 
@@ -18,9 +18,9 @@ public class AlarmSetter {
         if (alarmManager == null) return;
 
         Intent intent = new Intent(context, DeadlineReceiver.class);
-        intent.putExtra(Database.COLUMN_SAVING_ID, saving.getID());
-        intent.putExtra(Database.COLUMN_SAVING_NAME, saving.getName());
-        intent.putExtra(Database.COLUMN_SAVING_DEADLINE, saving.getDeadline());
+        intent.putExtra(DbContract.COLUMN_SAVING_ID, saving.getID());
+        intent.putExtra(DbContract.COLUMN_SAVING_NAME, saving.getName());
+        intent.putExtra(DbContract.COLUMN_SAVING_DEADLINE, saving.getDeadline());
 
         PendingIntent pendingIntent = PendingIntent.getBroadcast(
                 context,

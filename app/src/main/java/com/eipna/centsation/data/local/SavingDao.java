@@ -1,0 +1,111 @@
+package com.eipna.centsation.data.local;
+
+import static com.eipna.centsation.data.local.DbContract.*;
+
+import android.content.ContentValues;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteStatement;
+
+import androidx.annotation.Nullable;
+
+import com.eipna.centsation.data.saving.Saving;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.inject.Inject;
+import javax.inject.Singleton;
+
+/** Raw SQL for the savings table. Callers wrap multi-step work in a database transaction. */
+@Singleton
+public class SavingDao {
+
+    private final CentsationDatabase helper;
+
+    @Inject
+    public SavingDao(CentsationDatabase helper) {
+        this.helper = helper;
+    }
+
+    SQLiteDatabase db() {
+        return helper.getWritableDatabase();
+    }
+
+    public boolean insert(Saving saving) {
+        ContentValues values = new ContentValues();
+        values.put(COLUMN_SAVING_ID, saving.getID());
+        values.put(COLUMN_SAVING_NAME, saving.getName());
+        values.put(COLUMN_SAVING_CURRENT_SAVING, saving.getCurrentSaving());
+        values.put(COLUMN_SAVING_GOAL, saving.getGoal());
+        values.put(COLUMN_SAVING_NOTES, saving.getNotes());
+        values.put(COLUMN_SAVING_IS_ARCHIVED, saving.getIsArchived());
+        values.put(COLUMN_SAVING_DEADLINE, saving.getDeadline());
+        return db().insert(TABLE_SAVING, null, values) != -1;
+    }
+
+    /** Updates every column except the balance, which only {@link #adjustBalance} changes. */
+    public void update(Saving saving) {
+        ContentValues values = new ContentValues();
+        values.put(COLUMN_SAVING_NAME, saving.getName());
+        values.put(COLUMN_SAVING_GOAL, saving.getGoal());
+        values.put(COLUMN_SAVING_NOTES, saving.getNotes());
+        values.put(COLUMN_SAVING_IS_ARCHIVED, saving.getIsArchived());
+        values.put(COLUMN_SAVING_DEADLINE, saving.getDeadline());
+        db().update(TABLE_SAVING, values, COLUMN_SAVING_ID + " = ?", new String[]{saving.getID()});
+    }
+
+    public void delete(String savingID) {
+        db().delete(TABLE_SAVING, COLUMN_SAVING_ID + " = ?", new String[]{savingID});
+    }
+
+    public boolean exists(String savingID) {
+        try (Cursor cursor = db().rawQuery("SELECT 1 FROM " + TABLE_SAVING + " WHERE " + COLUMN_SAVING_ID + " = ?", new String[]{savingID})) {
+            return cursor.moveToFirst();
+        }
+    }
+
+    @Nullable
+    public Saving get(String savingID) {
+        try (Cursor cursor = db().rawQuery("SELECT * FROM " + TABLE_SAVING + " WHERE " + COLUMN_SAVING_ID + " = ?", new String[]{savingID})) {
+            return cursor.moveToFirst() ? CursorMappers.toSaving(cursor) : null;
+        }
+    }
+
+    public List<Saving> getByArchived(int isArchived) {
+        try (Cursor cursor = db().rawQuery("SELECT * FROM " + TABLE_SAVING + " WHERE " + COLUMN_SAVING_IS_ARCHIVED + " = ?", new String[]{String.valueOf(isArchived)})) {
+            return readAll(cursor);
+        }
+    }
+
+    public List<Saving> getAll() {
+        try (Cursor cursor = db().rawQuery("SELECT * FROM " + TABLE_SAVING, null)) {
+            return readAll(cursor);
+        }
+    }
+
+    /**
+     * Applies a signed change to the stored balance in one statement, so concurrent callers
+     * cannot overwrite each other. A change that would make the balance negative is refused.
+     *
+     * @return true if exactly one row was updated
+     */
+    public boolean adjustBalance(String savingID, double delta) {
+        String sql = "UPDATE " + TABLE_SAVING + " SET " + COLUMN_SAVING_CURRENT_SAVING + " = " + COLUMN_SAVING_CURRENT_SAVING + " + ? WHERE " +
+                COLUMN_SAVING_ID + " = ? AND " + COLUMN_SAVING_CURRENT_SAVING + " + ? >= 0";
+        try (SQLiteStatement statement = db().compileStatement(sql)) {
+            statement.bindDouble(1, delta);
+            statement.bindString(2, savingID);
+            statement.bindDouble(3, delta);
+            return statement.executeUpdateDelete() == 1;
+        }
+    }
+
+    private static List<Saving> readAll(Cursor cursor) {
+        List<Saving> list = new ArrayList<>(cursor.getCount());
+        while (cursor.moveToNext()) {
+            list.add(CursorMappers.toSaving(cursor));
+        }
+        return list;
+    }
+}

@@ -1,5 +1,7 @@
 package com.eipna.centsation.util;
 
+import dagger.hilt.android.qualifiers.ApplicationContext;
+import javax.inject.Inject;
 import android.content.Context;
 import android.content.SharedPreferences;
 
@@ -15,7 +17,8 @@ public class PreferenceUtil {
 
     private final SharedPreferences sharedPreferences;
 
-    public PreferenceUtil(Context context) {
+    @Inject
+    public PreferenceUtil(@ApplicationContext Context context) {
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
     }
 

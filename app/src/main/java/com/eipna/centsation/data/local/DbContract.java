@@ -1,0 +1,27 @@
+package com.eipna.centsation.data.local;
+
+/** Table and column names. The only place SQL identifiers are defined. */
+public final class DbContract {
+
+    private DbContract() {
+    }
+
+    public static final String DATABASE_NAME = "centsation.db";
+    public static final int DATABASE_VERSION = 1;
+
+    public static final String TABLE_SAVING = "savings";
+    public static final String COLUMN_SAVING_ID = "id";
+    public static final String COLUMN_SAVING_NAME = "name";
+    public static final String COLUMN_SAVING_CURRENT_SAVING = "current_saving";
+    public static final String COLUMN_SAVING_GOAL = "goal";
+    public static final String COLUMN_SAVING_NOTES = "notes";
+    public static final String COLUMN_SAVING_IS_ARCHIVED = "is_archived";
+    public static final String COLUMN_SAVING_DEADLINE = "deadline";
+
+    public static final String TABLE_TRANSACTION = "transactions";
+    public static final String COLUMN_TRANSACTION_ID = "id";
+    public static final String COLUMN_TRANSACTION_SAVING_ID = "saving_id";
+    public static final String COLUMN_TRANSACTION_AMOUNT = "amount";
+    public static final String COLUMN_TRANSACTION_TYPE = "type";
+    public static final String COLUMN_TRANSACTION_DATE = "date";
+}

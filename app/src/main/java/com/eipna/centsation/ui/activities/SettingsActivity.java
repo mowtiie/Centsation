@@ -1,5 +1,8 @@
 package com.eipna.centsation.ui.activities;
 
+import com.eipna.centsation.util.AlarmSetter;
+import javax.inject.Inject;
+import dagger.hilt.android.AndroidEntryPoint;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -26,12 +29,12 @@ import androidx.preference.SwitchPreferenceCompat;
 
 import com.eipna.centsation.R;
 import com.eipna.centsation.data.Currency;
-import com.eipna.centsation.data.Database;
+import com.eipna.centsation.data.local.DbContract;
 import com.eipna.centsation.data.Theme;
 import com.eipna.centsation.data.saving.Saving;
-import com.eipna.centsation.data.saving.SavingRepository;
+import com.eipna.centsation.domain.repository.SavingRepository;
 import com.eipna.centsation.data.transaction.Transaction;
-import com.eipna.centsation.data.transaction.TransactionRepository;
+import com.eipna.centsation.domain.repository.TransactionRepository;
 import com.eipna.centsation.databinding.ActivitySettingsBinding;
 import com.google.android.material.color.DynamicColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -50,6 +53,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+@AndroidEntryPoint
 public class SettingsActivity extends CentsationActivity {
 
     private ActivitySettingsBinding binding;
@@ -85,7 +89,13 @@ public class SettingsActivity extends CentsationActivity {
         binding = null;
     }
 
+    @AndroidEntryPoint
     public static class SettingsFragment extends PreferenceFragmentCompat {
+
+        @Inject
+        SavingRepository savingRepository;
+        @Inject
+        TransactionRepository transactionRepository;
 
         private static final String TAG_EXPORT = "SettingsExport";
         private static final String TAG_IMPORT = "SettingsImport";
@@ -194,7 +204,7 @@ public class SettingsActivity extends CentsationActivity {
         private void exportData() {
             Context appContext = requireContext().getApplicationContext();
             executor.execute(() -> {
-                boolean empty = isSavingsTableEmpty(appContext);
+                boolean empty = isSavingsTableEmpty();
                 postToUi(() -> {
                     if (empty) {
                         Toast.makeText(requireContext(), R.string.toast_export_no_savings_found, Toast.LENGTH_SHORT).show();
@@ -223,9 +233,9 @@ public class SettingsActivity extends CentsationActivity {
             });
         }
 
-        private boolean isSavingsTableEmpty(Context context) {
-            try (SavingRepository repo = new SavingRepository(context)) {
-                return repo.getAllSavings().isEmpty();
+        private boolean isSavingsTableEmpty() {
+            try {
+                return savingRepository.getAllSavings().isEmpty();
             } catch (Exception e) {
                 Log.e(TAG_EXPORT, "Could not check savings table", e);
                 return false;
@@ -233,40 +243,38 @@ public class SettingsActivity extends CentsationActivity {
         }
 
         private boolean performExport(Context context, Uri uri) {
-            try (SavingRepository savingRepo = new SavingRepository(context);
-                 TransactionRepository txRepo = new TransactionRepository(context)) {
-
-                ArrayList<Saving> savings = new ArrayList<>(savingRepo.getAllSavings());
-                ArrayList<Transaction> transactions = new ArrayList<>(txRepo.getAll());
+            try {
+                List<Saving> savings = savingRepository.getAllSavings();
+                List<Transaction> transactions = transactionRepository.getAll();
 
                 JSONArray savingJsonArray = new JSONArray();
                 for (Saving saving : savings) {
                     JSONObject savingObject = new JSONObject();
-                    savingObject.put(Database.COLUMN_SAVING_ID, saving.getID());
-                    savingObject.put(Database.COLUMN_SAVING_NAME, saving.getName());
-                    savingObject.put(Database.COLUMN_SAVING_CURRENT_SAVING, saving.getCurrentSaving());
-                    savingObject.put(Database.COLUMN_SAVING_GOAL, saving.getGoal());
-                    savingObject.put(Database.COLUMN_SAVING_NOTES,
+                    savingObject.put(DbContract.COLUMN_SAVING_ID, saving.getID());
+                    savingObject.put(DbContract.COLUMN_SAVING_NAME, saving.getName());
+                    savingObject.put(DbContract.COLUMN_SAVING_CURRENT_SAVING, saving.getCurrentSaving());
+                    savingObject.put(DbContract.COLUMN_SAVING_GOAL, saving.getGoal());
+                    savingObject.put(DbContract.COLUMN_SAVING_NOTES,
                             saving.getNotes() == null ? "" : saving.getNotes());
-                    savingObject.put(Database.COLUMN_SAVING_IS_ARCHIVED, saving.getIsArchived());
-                    savingObject.put(Database.COLUMN_SAVING_DEADLINE, saving.getDeadline());
+                    savingObject.put(DbContract.COLUMN_SAVING_IS_ARCHIVED, saving.getIsArchived());
+                    savingObject.put(DbContract.COLUMN_SAVING_DEADLINE, saving.getDeadline());
                     savingJsonArray.put(savingObject);
                 }
 
                 JSONArray transactionJsonArray = new JSONArray();
                 for (Transaction transaction : transactions) {
                     JSONObject transactionObject = new JSONObject();
-                    transactionObject.put(Database.COLUMN_TRANSACTION_ID, transaction.getID());
-                    transactionObject.put(Database.COLUMN_TRANSACTION_SAVING_ID, transaction.getSavingID());
-                    transactionObject.put(Database.COLUMN_TRANSACTION_AMOUNT, transaction.getAmount());
-                    transactionObject.put(Database.COLUMN_TRANSACTION_TYPE, transaction.getType());
-                    transactionObject.put(Database.COLUMN_TRANSACTION_DATE, transaction.getDate());
+                    transactionObject.put(DbContract.COLUMN_TRANSACTION_ID, transaction.getID());
+                    transactionObject.put(DbContract.COLUMN_TRANSACTION_SAVING_ID, transaction.getSavingID());
+                    transactionObject.put(DbContract.COLUMN_TRANSACTION_AMOUNT, transaction.getAmount());
+                    transactionObject.put(DbContract.COLUMN_TRANSACTION_TYPE, transaction.getType());
+                    transactionObject.put(DbContract.COLUMN_TRANSACTION_DATE, transaction.getDate());
                     transactionJsonArray.put(transactionObject);
                 }
 
                 JSONObject jsonExport = new JSONObject();
-                jsonExport.put(Database.TABLE_SAVING, savingJsonArray);
-                jsonExport.put(Database.TABLE_TRANSACTION, transactionJsonArray);
+                jsonExport.put(DbContract.TABLE_SAVING, savingJsonArray);
+                jsonExport.put(DbContract.TABLE_TRANSACTION, transactionJsonArray);
 
                 try (OutputStream out = context.getContentResolver().openOutputStream(uri)) {
                     if (out == null) {
@@ -323,16 +331,27 @@ public class SettingsActivity extends CentsationActivity {
                 return false;
             }
 
-            try (SavingRepository savingRepo = new SavingRepository(context)) {
+            try {
                 JSONObject jsonImport = new JSONObject(jsonContent);
-                List<Saving> savings = parseSavings(jsonImport.getJSONArray(Database.TABLE_SAVING));
-                List<Transaction> transactions = parseTransactions(jsonImport.getJSONArray(Database.TABLE_TRANSACTION));
+                List<Saving> savings = parseSavings(jsonImport.getJSONArray(DbContract.TABLE_SAVING));
+                List<Transaction> transactions = parseTransactions(jsonImport.getJSONArray(DbContract.TABLE_TRANSACTION));
 
-                savingRepo.bulkImport(savings, transactions);
+                List<Saving> inserted = savingRepository.importAll(savings, transactions);
+                scheduleDeadlines(context, inserted);
                 return true;
             } catch (Exception e) {
                 Log.e(TAG_IMPORT, "Import failed", e);
                 return false;
+            }
+        }
+
+        private static void scheduleDeadlines(Context context, List<Saving> savings) {
+            long now = System.currentTimeMillis();
+            for (Saving saving : savings) {
+                long deadline = saving.getDeadline();
+                if (deadline != AlarmSetter.NO_ALARM && deadline > now) {
+                    AlarmSetter.set(context, saving);
+                }
             }
         }
 
@@ -341,13 +360,13 @@ public class SettingsActivity extends CentsationActivity {
             for (int i = 0; i < array.length(); i++) {
                 JSONObject obj = array.getJSONObject(i);
                 Saving saving = new Saving();
-                saving.setID(obj.getString(Database.COLUMN_SAVING_ID));
-                saving.setName(obj.getString(Database.COLUMN_SAVING_NAME));
-                saving.setCurrentSaving(obj.getDouble(Database.COLUMN_SAVING_CURRENT_SAVING));
-                saving.setGoal(obj.getDouble(Database.COLUMN_SAVING_GOAL));
-                saving.setNotes(obj.optString(Database.COLUMN_SAVING_NOTES, ""));
-                saving.setIsArchived(obj.getInt(Database.COLUMN_SAVING_IS_ARCHIVED));
-                saving.setDeadline(obj.getLong(Database.COLUMN_SAVING_DEADLINE));
+                saving.setID(obj.getString(DbContract.COLUMN_SAVING_ID));
+                saving.setName(obj.getString(DbContract.COLUMN_SAVING_NAME));
+                saving.setCurrentSaving(obj.getDouble(DbContract.COLUMN_SAVING_CURRENT_SAVING));
+                saving.setGoal(obj.getDouble(DbContract.COLUMN_SAVING_GOAL));
+                saving.setNotes(obj.optString(DbContract.COLUMN_SAVING_NOTES, ""));
+                saving.setIsArchived(obj.getInt(DbContract.COLUMN_SAVING_IS_ARCHIVED));
+                saving.setDeadline(obj.getLong(DbContract.COLUMN_SAVING_DEADLINE));
                 result.add(saving);
             }
             return result;
@@ -358,10 +377,10 @@ public class SettingsActivity extends CentsationActivity {
             for (int i = 0; i < array.length(); i++) {
                 JSONObject obj = array.getJSONObject(i);
                 Transaction transaction = new Transaction();
-                transaction.setSavingID(obj.getString(Database.COLUMN_TRANSACTION_SAVING_ID));
-                transaction.setAmount(obj.getDouble(Database.COLUMN_TRANSACTION_AMOUNT));
-                transaction.setType(obj.getString(Database.COLUMN_TRANSACTION_TYPE));
-                transaction.setDate(obj.getLong(Database.COLUMN_TRANSACTION_DATE));
+                transaction.setSavingID(obj.getString(DbContract.COLUMN_TRANSACTION_SAVING_ID));
+                transaction.setAmount(obj.getDouble(DbContract.COLUMN_TRANSACTION_AMOUNT));
+                transaction.setType(obj.getString(DbContract.COLUMN_TRANSACTION_TYPE));
+                transaction.setDate(obj.getLong(DbContract.COLUMN_TRANSACTION_DATE));
                 result.add(transaction);
             }
             return result;

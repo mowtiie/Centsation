@@ -1,5 +1,7 @@
 package com.eipna.centsation.ui.activities;
 
+import javax.inject.Inject;
+import dagger.hilt.android.AndroidEntryPoint;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -22,9 +24,9 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.eipna.centsation.R;
 import com.eipna.centsation.data.Currency;
-import com.eipna.centsation.data.Database;
+import com.eipna.centsation.data.local.DbContract;
 import com.eipna.centsation.data.saving.Saving;
-import com.eipna.centsation.data.saving.SavingRepository;
+import com.eipna.centsation.domain.repository.SavingRepository;
 import com.eipna.centsation.databinding.ActivityEditBinding;
 import com.eipna.centsation.util.AlarmSetter;
 import com.eipna.centsation.util.DateParser;
@@ -37,10 +39,12 @@ import java.util.Calendar;
 import java.util.Locale;
 import java.util.Objects;
 
+@AndroidEntryPoint
 public class EditActivity extends CentsationActivity {
 
     private ActivityEditBinding binding;
-    private SavingRepository savingRepository;
+    @Inject
+    SavingRepository savingRepository;
     private Saving currentSaving;
 
     private final ActivityResultLauncher<String> requestNotificationPermissionLauncher =
@@ -69,9 +73,8 @@ public class EditActivity extends CentsationActivity {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
-        String savingIDExtra = getIntent().getStringExtra(Database.COLUMN_SAVING_ID);
+        String savingIDExtra = getIntent().getStringExtra(DbContract.COLUMN_SAVING_ID);
 
-        savingRepository = new SavingRepository(this);
         currentSaving = savingRepository.getSaving(savingIDExtra);
 
         String selectedCurrencySymbol = Currency.getSymbol(preferenceUtil.getCurrency());
@@ -183,7 +186,7 @@ public class EditActivity extends CentsationActivity {
             AlarmSetter.set(this, editedSaving);
         }
 
-        savingRepository.edit(editedSaving);
+        savingRepository.update(editedSaving);
         setResult(RESULT_OK);
         finish();
     }
