@@ -9,7 +9,7 @@ import android.database.sqlite.SQLiteStatement;
 
 import androidx.annotation.Nullable;
 
-import com.eipna.centsation.data.saving.Saving;
+import com.eipna.centsation.domain.model.Saving;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,7 +39,7 @@ public class SavingDao {
         values.put(COLUMN_SAVING_CURRENT_SAVING, saving.getCurrentSaving());
         values.put(COLUMN_SAVING_GOAL, saving.getGoal());
         values.put(COLUMN_SAVING_NOTES, saving.getNotes());
-        values.put(COLUMN_SAVING_IS_ARCHIVED, saving.getIsArchived());
+        values.put(COLUMN_SAVING_IS_ARCHIVED, saving.isArchived() ? 1 : 0);
         values.put(COLUMN_SAVING_DEADLINE, saving.getDeadline());
         return db().insert(TABLE_SAVING, null, values) != -1;
     }
@@ -50,7 +50,7 @@ public class SavingDao {
         values.put(COLUMN_SAVING_NAME, saving.getName());
         values.put(COLUMN_SAVING_GOAL, saving.getGoal());
         values.put(COLUMN_SAVING_NOTES, saving.getNotes());
-        values.put(COLUMN_SAVING_IS_ARCHIVED, saving.getIsArchived());
+        values.put(COLUMN_SAVING_IS_ARCHIVED, saving.isArchived() ? 1 : 0);
         values.put(COLUMN_SAVING_DEADLINE, saving.getDeadline());
         db().update(TABLE_SAVING, values, COLUMN_SAVING_ID + " = ?", new String[]{saving.getID()});
     }
@@ -72,8 +72,8 @@ public class SavingDao {
         }
     }
 
-    public List<Saving> getByArchived(int isArchived) {
-        try (Cursor cursor = db().rawQuery("SELECT * FROM " + TABLE_SAVING + " WHERE " + COLUMN_SAVING_IS_ARCHIVED + " = ?", new String[]{String.valueOf(isArchived)})) {
+    public List<Saving> getByArchived(boolean archived) {
+        try (Cursor cursor = db().rawQuery("SELECT * FROM " + TABLE_SAVING + " WHERE " + COLUMN_SAVING_IS_ARCHIVED + " = ?", new String[]{archived ? "1" : "0"})) {
             return readAll(cursor);
         }
     }

@@ -7,11 +7,11 @@ import android.content.SharedPreferences;
 
 import androidx.preference.PreferenceManager;
 
-import com.eipna.centsation.data.Contrast;
-import com.eipna.centsation.data.Currency;
-import com.eipna.centsation.data.DateFormat;
-import com.eipna.centsation.data.Theme;
-import com.eipna.centsation.data.saving.SavingSort;
+import com.eipna.centsation.domain.model.Contrast;
+import com.eipna.centsation.domain.model.Currency;
+import com.eipna.centsation.domain.model.DateFormat;
+import com.eipna.centsation.domain.model.Theme;
+import com.eipna.centsation.domain.model.SortCriteria;
 
 public class PreferenceUtil {
 
@@ -51,7 +51,7 @@ public class PreferenceUtil {
     }
 
     public String getSortCriteria() {
-        return sharedPreferences.getString("sort_criteria", SavingSort.NAME.SORT);
+        return sharedPreferences.getString("sort_criteria", SortCriteria.NAME.getValue());
     }
 
     public void setSortOrder(boolean value) {

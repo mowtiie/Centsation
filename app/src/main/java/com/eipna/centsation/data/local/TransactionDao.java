@@ -6,7 +6,7 @@ import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
-import com.eipna.centsation.data.transaction.Transaction;
+import com.eipna.centsation.domain.model.Transaction;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,7 +33,7 @@ public class TransactionDao {
         ContentValues values = new ContentValues();
         values.put(COLUMN_TRANSACTION_SAVING_ID, transaction.getSavingID());
         values.put(COLUMN_TRANSACTION_AMOUNT, transaction.getAmount());
-        values.put(COLUMN_TRANSACTION_TYPE, transaction.getType());
+        values.put(COLUMN_TRANSACTION_TYPE, transaction.getType().getValue());
         values.put(COLUMN_TRANSACTION_DATE, transaction.getDate());
         return db().insert(TABLE_TRANSACTION, null, values) != -1;
     }
@@ -54,7 +54,8 @@ public class TransactionDao {
     private static List<Transaction> readAll(Cursor cursor) {
         List<Transaction> list = new ArrayList<>(cursor.getCount());
         while (cursor.moveToNext()) {
-            list.add(CursorMappers.toTransaction(cursor));
+            Transaction transaction = CursorMappers.toTransaction(cursor);
+            if (transaction != null) list.add(transaction);
         }
         return list;
     }

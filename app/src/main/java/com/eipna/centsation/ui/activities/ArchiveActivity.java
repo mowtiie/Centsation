@@ -15,8 +15,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.eipna.centsation.R;
 import com.eipna.centsation.data.local.DbContract;
-import com.eipna.centsation.data.saving.Saving;
-import com.eipna.centsation.data.saving.SavingOperation;
+import com.eipna.centsation.domain.model.Saving;
+import com.eipna.centsation.ui.adapters.SavingOperation;
 import com.eipna.centsation.databinding.ActivityArchiveBinding;
 import com.eipna.centsation.ui.adapters.SavingAdapter;
 import com.eipna.centsation.ui.viewmodel.ArchiveViewModel;

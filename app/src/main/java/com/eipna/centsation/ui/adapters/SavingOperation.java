@@ -1,4 +1,4 @@
-package com.eipna.centsation.data.saving;
+package com.eipna.centsation.ui.adapters;
 
 public enum SavingOperation {
     TRANSACTION,

@@ -4,8 +4,11 @@ import static com.eipna.centsation.data.local.DbContract.*;
 
 import android.database.Cursor;
 
-import com.eipna.centsation.data.saving.Saving;
-import com.eipna.centsation.data.transaction.Transaction;
+import androidx.annotation.Nullable;
+
+import com.eipna.centsation.domain.model.Saving;
+import com.eipna.centsation.domain.model.Transaction;
+import com.eipna.centsation.domain.model.TransactionType;
 
 /** The only place a database row becomes a model object. */
 final class CursorMappers {
@@ -14,24 +17,26 @@ final class CursorMappers {
     }
 
     static Saving toSaving(Cursor cursor) {
-        Saving saving = new Saving();
-        saving.setID(cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SAVING_ID)));
-        saving.setName(cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SAVING_NAME)));
-        saving.setCurrentSaving(cursor.getDouble(cursor.getColumnIndexOrThrow(COLUMN_SAVING_CURRENT_SAVING)));
-        saving.setGoal(cursor.getDouble(cursor.getColumnIndexOrThrow(COLUMN_SAVING_GOAL)));
-        saving.setNotes(cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SAVING_NOTES)));
-        saving.setIsArchived(cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_SAVING_IS_ARCHIVED)));
-        saving.setDeadline(cursor.getLong(cursor.getColumnIndexOrThrow(COLUMN_SAVING_DEADLINE)));
-        return saving;
+        return new Saving(
+                cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SAVING_ID)),
+                cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SAVING_NAME)),
+                cursor.getDouble(cursor.getColumnIndexOrThrow(COLUMN_SAVING_CURRENT_SAVING)),
+                cursor.getDouble(cursor.getColumnIndexOrThrow(COLUMN_SAVING_GOAL)),
+                cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SAVING_NOTES)),
+                cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_SAVING_IS_ARCHIVED)) != 0,
+                cursor.getLong(cursor.getColumnIndexOrThrow(COLUMN_SAVING_DEADLINE)));
     }
 
+    /** Returns null for a row whose type string is not one this app writes, so one bad row cannot break the list. */
+    @Nullable
     static Transaction toTransaction(Cursor cursor) {
-        Transaction transaction = new Transaction();
-        transaction.setID(cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_TRANSACTION_ID)));
-        transaction.setSavingID(cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_TRANSACTION_SAVING_ID)));
-        transaction.setAmount(cursor.getDouble(cursor.getColumnIndexOrThrow(COLUMN_TRANSACTION_AMOUNT)));
-        transaction.setType(cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_TRANSACTION_TYPE)));
-        transaction.setDate(cursor.getLong(cursor.getColumnIndexOrThrow(COLUMN_TRANSACTION_DATE)));
-        return transaction;
+        TransactionType type = TransactionType.fromValueOrNull(cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_TRANSACTION_TYPE)));
+        if (type == null) return null;
+        return new Transaction(
+                cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_TRANSACTION_ID)),
+                cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_TRANSACTION_SAVING_ID)),
+                cursor.getDouble(cursor.getColumnIndexOrThrow(COLUMN_TRANSACTION_AMOUNT)),
+                type,
+                cursor.getLong(cursor.getColumnIndexOrThrow(COLUMN_TRANSACTION_DATE)));
     }
 }

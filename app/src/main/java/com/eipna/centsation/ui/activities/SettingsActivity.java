@@ -1,6 +1,7 @@
 package com.eipna.centsation.ui.activities;
 
-import com.eipna.centsation.util.AlarmSetter;
+import com.eipna.centsation.domain.model.TransactionType;
+import com.eipna.centsation.domain.usecase.RescheduleDeadlines;
 import javax.inject.Inject;
 import dagger.hilt.android.AndroidEntryPoint;
 import android.content.Context;
@@ -28,12 +29,12 @@ import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.eipna.centsation.R;
-import com.eipna.centsation.data.Currency;
+import com.eipna.centsation.domain.model.Currency;
 import com.eipna.centsation.data.local.DbContract;
-import com.eipna.centsation.data.Theme;
-import com.eipna.centsation.data.saving.Saving;
+import com.eipna.centsation.domain.model.Theme;
+import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.repository.SavingRepository;
-import com.eipna.centsation.data.transaction.Transaction;
+import com.eipna.centsation.domain.model.Transaction;
 import com.eipna.centsation.domain.repository.TransactionRepository;
 import com.eipna.centsation.databinding.ActivitySettingsBinding;
 import com.google.android.material.color.DynamicColors;
@@ -96,6 +97,8 @@ public class SettingsActivity extends CentsationActivity {
         SavingRepository savingRepository;
         @Inject
         TransactionRepository transactionRepository;
+        @Inject
+        RescheduleDeadlines rescheduleDeadlines;
 
         private static final String TAG_EXPORT = "SettingsExport";
         private static final String TAG_IMPORT = "SettingsImport";
@@ -254,9 +257,8 @@ public class SettingsActivity extends CentsationActivity {
                     savingObject.put(DbContract.COLUMN_SAVING_NAME, saving.getName());
                     savingObject.put(DbContract.COLUMN_SAVING_CURRENT_SAVING, saving.getCurrentSaving());
                     savingObject.put(DbContract.COLUMN_SAVING_GOAL, saving.getGoal());
-                    savingObject.put(DbContract.COLUMN_SAVING_NOTES,
-                            saving.getNotes() == null ? "" : saving.getNotes());
-                    savingObject.put(DbContract.COLUMN_SAVING_IS_ARCHIVED, saving.getIsArchived());
+                    savingObject.put(DbContract.COLUMN_SAVING_NOTES, saving.getNotes());
+                    savingObject.put(DbContract.COLUMN_SAVING_IS_ARCHIVED, saving.isArchived() ? 1 : 0);
                     savingObject.put(DbContract.COLUMN_SAVING_DEADLINE, saving.getDeadline());
                     savingJsonArray.put(savingObject);
                 }
@@ -267,7 +269,7 @@ public class SettingsActivity extends CentsationActivity {
                     transactionObject.put(DbContract.COLUMN_TRANSACTION_ID, transaction.getID());
                     transactionObject.put(DbContract.COLUMN_TRANSACTION_SAVING_ID, transaction.getSavingID());
                     transactionObject.put(DbContract.COLUMN_TRANSACTION_AMOUNT, transaction.getAmount());
-                    transactionObject.put(DbContract.COLUMN_TRANSACTION_TYPE, transaction.getType());
+                    transactionObject.put(DbContract.COLUMN_TRANSACTION_TYPE, transaction.getType().getValue());
                     transactionObject.put(DbContract.COLUMN_TRANSACTION_DATE, transaction.getDate());
                     transactionJsonArray.put(transactionObject);
                 }
@@ -337,7 +339,7 @@ public class SettingsActivity extends CentsationActivity {
                 List<Transaction> transactions = parseTransactions(jsonImport.getJSONArray(DbContract.TABLE_TRANSACTION));
 
                 List<Saving> inserted = savingRepository.importAll(savings, transactions);
-                scheduleDeadlines(context, inserted);
+                rescheduleDeadlines.scheduleUpcoming(inserted);
                 return true;
             } catch (Exception e) {
                 Log.e(TAG_IMPORT, "Import failed", e);
@@ -345,29 +347,18 @@ public class SettingsActivity extends CentsationActivity {
             }
         }
 
-        private static void scheduleDeadlines(Context context, List<Saving> savings) {
-            long now = System.currentTimeMillis();
-            for (Saving saving : savings) {
-                long deadline = saving.getDeadline();
-                if (deadline != AlarmSetter.NO_ALARM && deadline > now) {
-                    AlarmSetter.set(context, saving);
-                }
-            }
-        }
-
         private static List<Saving> parseSavings(JSONArray array) throws JSONException {
             List<Saving> result = new ArrayList<>(array.length());
             for (int i = 0; i < array.length(); i++) {
                 JSONObject obj = array.getJSONObject(i);
-                Saving saving = new Saving();
-                saving.setID(obj.getString(DbContract.COLUMN_SAVING_ID));
-                saving.setName(obj.getString(DbContract.COLUMN_SAVING_NAME));
-                saving.setCurrentSaving(obj.getDouble(DbContract.COLUMN_SAVING_CURRENT_SAVING));
-                saving.setGoal(obj.getDouble(DbContract.COLUMN_SAVING_GOAL));
-                saving.setNotes(obj.optString(DbContract.COLUMN_SAVING_NOTES, ""));
-                saving.setIsArchived(obj.getInt(DbContract.COLUMN_SAVING_IS_ARCHIVED));
-                saving.setDeadline(obj.getLong(DbContract.COLUMN_SAVING_DEADLINE));
-                result.add(saving);
+                result.add(new Saving(
+                        obj.getString(DbContract.COLUMN_SAVING_ID),
+                        obj.getString(DbContract.COLUMN_SAVING_NAME),
+                        obj.getDouble(DbContract.COLUMN_SAVING_CURRENT_SAVING),
+                        obj.getDouble(DbContract.COLUMN_SAVING_GOAL),
+                        obj.optString(DbContract.COLUMN_SAVING_NOTES, ""),
+                        obj.getInt(DbContract.COLUMN_SAVING_IS_ARCHIVED) != 0,
+                        obj.getLong(DbContract.COLUMN_SAVING_DEADLINE)));
             }
             return result;
         }
@@ -376,12 +367,17 @@ public class SettingsActivity extends CentsationActivity {
             List<Transaction> result = new ArrayList<>(array.length());
             for (int i = 0; i < array.length(); i++) {
                 JSONObject obj = array.getJSONObject(i);
-                Transaction transaction = new Transaction();
-                transaction.setSavingID(obj.getString(DbContract.COLUMN_TRANSACTION_SAVING_ID));
-                transaction.setAmount(obj.getDouble(DbContract.COLUMN_TRANSACTION_AMOUNT));
-                transaction.setType(obj.getString(DbContract.COLUMN_TRANSACTION_TYPE));
-                transaction.setDate(obj.getLong(DbContract.COLUMN_TRANSACTION_DATE));
-                result.add(transaction);
+                TransactionType type = TransactionType.fromValueOrNull(obj.getString(DbContract.COLUMN_TRANSACTION_TYPE));
+                if (type == null) {
+                    Log.w(TAG_IMPORT, "Skipping transaction with unknown type");
+                    continue;
+                }
+                result.add(new Transaction(
+                        Transaction.NEW_ID,
+                        obj.getString(DbContract.COLUMN_TRANSACTION_SAVING_ID),
+                        obj.getDouble(DbContract.COLUMN_TRANSACTION_AMOUNT),
+                        type,
+                        obj.getLong(DbContract.COLUMN_TRANSACTION_DATE)));
             }
             return result;
         }

@@ -1,0 +1,114 @@
+package com.eipna.centsation.domain.model;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import java.util.Objects;
+
+/** A savings goal. Immutable: use the with* methods to derive a changed copy. */
+public final class Saving {
+
+    /** Stored in the deadline column when a saving has no deadline. */
+    public static final long NO_DEADLINE = 0L;
+
+    private final String id;
+    private final String name;
+    private final double currentSaving;
+    private final double goal;
+    private final String notes;
+    private final boolean archived;
+    private final long deadline;
+
+    public Saving(@NonNull String id, @Nullable String name, double currentSaving, double goal,
+                  @Nullable String notes, boolean archived, long deadline) {
+        this.id = Objects.requireNonNull(id, "id");
+        this.name = name == null ? "" : name;
+        this.currentSaving = currentSaving;
+        this.goal = goal;
+        this.notes = notes == null ? "" : notes;
+        this.archived = archived;
+        this.deadline = deadline;
+    }
+
+    @NonNull
+    public String getID() {
+        return id;
+    }
+
+    @NonNull
+    public String getName() {
+        return name;
+    }
+
+    public double getCurrentSaving() {
+        return currentSaving;
+    }
+
+    public double getGoal() {
+        return goal;
+    }
+
+    /** Never null; empty when the saving has no notes. */
+    @NonNull
+    public String getNotes() {
+        return notes;
+    }
+
+    public boolean isArchived() {
+        return archived;
+    }
+
+    public long getDeadline() {
+        return deadline;
+    }
+
+    public boolean hasDeadline() {
+        return deadline != NO_DEADLINE;
+    }
+
+    public boolean hasUpcomingDeadline(long now) {
+        return hasDeadline() && deadline > now;
+    }
+
+    public boolean isGoalReached() {
+        return currentSaving >= goal;
+    }
+
+    /** Whole percent of the goal saved, 0 when the goal is not positive. May exceed 100. */
+    public int getProgressPercent() {
+        if (goal <= 0) return 0;
+        return (int) ((currentSaving / goal) * 100);
+    }
+
+    public Saving withArchived(boolean archived) {
+        return new Saving(id, name, currentSaving, goal, notes, archived, deadline);
+    }
+
+    public Saving withCurrentSaving(double currentSaving) {
+        return new Saving(id, name, currentSaving, goal, notes, archived, deadline);
+    }
+
+    /** Applies the user-editable fields; the balance and archive state are kept. */
+    public Saving withEdits(@NonNull String name, double goal, @Nullable String notes, long deadline) {
+        return new Saving(id, name, currentSaving, goal, notes, archived, deadline);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Saving)) return false;
+        Saving other = (Saving) o;
+        return Double.compare(currentSaving, other.currentSaving) == 0
+                && Double.compare(goal, other.goal) == 0
+                && archived == other.archived
+                && deadline == other.deadline
+                && Objects.equals(id, other.id)
+                && name.equals(other.name)
+                && notes.equals(other.notes);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, currentSaving, goal, notes, archived, deadline);
+    }
+}

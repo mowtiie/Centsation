@@ -10,9 +10,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 
 import com.eipna.centsation.R;
-import com.eipna.centsation.data.Contrast;
-import com.eipna.centsation.data.Theme;
-import com.eipna.centsation.util.NotificationHandler;
+import com.eipna.centsation.domain.model.Contrast;
+import com.eipna.centsation.domain.model.Theme;
 import com.eipna.centsation.util.PreferenceUtil;
 import com.google.android.material.color.DynamicColors;
 
@@ -31,8 +30,6 @@ public abstract class CentsationActivity extends AppCompatActivity {
                     WindowManager.LayoutParams.FLAG_SECURE
             );
         }
-
-        NotificationHandler.createChannels(this);
 
         String theme = preferenceUtil.getTheme();
         if (theme.equals(Theme.SYSTEM.VALUE)) {

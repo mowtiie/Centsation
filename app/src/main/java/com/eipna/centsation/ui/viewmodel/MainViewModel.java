@@ -1,54 +1,62 @@
 package com.eipna.centsation.ui.viewmodel;
 
-import javax.inject.Inject;
-import dagger.hilt.android.lifecycle.HiltViewModel;
-import android.app.Application;
-
 import androidx.annotation.NonNull;
-import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
 
-import com.eipna.centsation.data.saving.Saving;
-import com.eipna.centsation.domain.repository.SavingRepository;
-import com.eipna.centsation.data.saving.SavingSort;
-import com.eipna.centsation.data.transaction.TransactionType;
-import com.eipna.centsation.util.AlarmSetter;
+import com.eipna.centsation.domain.model.Saving;
+import com.eipna.centsation.domain.model.SortCriteria;
+import com.eipna.centsation.domain.model.TransactionType;
+import com.eipna.centsation.domain.usecase.DeleteSaving;
+import com.eipna.centsation.domain.usecase.GetSavings;
+import com.eipna.centsation.domain.usecase.MakeTransaction;
+import com.eipna.centsation.domain.usecase.SetArchived;
 import com.eipna.centsation.util.PreferenceUtil;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-@HiltViewModel
-public class MainViewModel extends AndroidViewModel {
+import javax.inject.Inject;
 
-    private final SavingRepository savingRepository;
+import dagger.hilt.android.lifecycle.HiltViewModel;
+
+@HiltViewModel
+public class MainViewModel extends ViewModel {
+
+    private final GetSavings getSavings;
+    private final SetArchived setArchived;
+    private final DeleteSaving deleteSaving;
+    private final MakeTransaction makeTransaction;
     private final PreferenceUtil preferences;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     private final MutableLiveData<List<Saving>> savingsLiveData = new MutableLiveData<>();
 
-    private volatile String sortCriteria;
+    private volatile SortCriteria sortCriteria;
     private volatile boolean isSortAscending;
 
     @Inject
-    public MainViewModel(@NonNull Application application, SavingRepository savingRepository, PreferenceUtil preferences) {
-        super(application);
-        this.savingRepository = savingRepository;
+    public MainViewModel(GetSavings getSavings, SetArchived setArchived, DeleteSaving deleteSaving,
+                         MakeTransaction makeTransaction, PreferenceUtil preferences) {
+        this.getSavings = getSavings;
+        this.setArchived = setArchived;
+        this.deleteSaving = deleteSaving;
+        this.makeTransaction = makeTransaction;
         this.preferences = preferences;
-        sortCriteria = preferences.getSortCriteria();
-        isSortAscending = preferences.getSortOrder();
+        this.sortCriteria = SortCriteria.fromValue(preferences.getSortCriteria());
+        this.isSortAscending = preferences.getSortOrder();
     }
 
     public LiveData<List<Saving>> getSavings() {
         return savingsLiveData;
     }
 
-    public String getSortCriteria() {
+    @NonNull
+    public SortCriteria getSortCriteria() {
         return sortCriteria;
     }
 
@@ -61,15 +69,13 @@ public class MainViewModel extends AndroidViewModel {
     }
 
     private void loadSavingsBlocking() {
-        List<Saving> list = savingRepository.getSavings(Saving.NOT_ARCHIVE);
-        sortInPlace(list);
-        savingsLiveData.postValue(list);
+        savingsLiveData.postValue(getSavings.active(sortCriteria, isSortAscending));
     }
 
-    public void setSortCriteria(String criteria) {
+    public void setSortCriteria(@NonNull SortCriteria criteria) {
         this.sortCriteria = criteria;
         executor.execute(() -> {
-            preferences.setSortCriteria(criteria);
+            preferences.setSortCriteria(criteria.getValue());
             resortCurrentList();
         });
     }
@@ -86,53 +92,36 @@ public class MainViewModel extends AndroidViewModel {
         List<Saving> current = savingsLiveData.getValue();
         if (current == null) return;
         List<Saving> sorted = new ArrayList<>(current);
-        sortInPlace(sorted);
+        sorted.sort(sortCriteria.comparator(isSortAscending));
         savingsLiveData.postValue(sorted);
-    }
-
-    private void sortInPlace(List<Saving> list) {
-        Comparator<Saving> comparator = comparatorFor(sortCriteria);
-        if (comparator == null) return;
-        if (!isSortAscending) comparator = comparator.reversed();
-        list.sort(comparator);
-    }
-
-    private Comparator<Saving> comparatorFor(String criteria) {
-        if (SavingSort.NAME.SORT.equals(criteria)) return Saving.SORT_NAME;
-        if (SavingSort.VALUE.SORT.equals(criteria)) return Saving.SORT_VALUE;
-        if (SavingSort.GOAL.SORT.equals(criteria)) return Saving.SORT_GOAL;
-        if (SavingSort.DEADLINE.SORT.equals(criteria)) return Saving.SORT_DEADLINE;
-        return null;
     }
 
     public void deleteSaving(Saving saving) {
         executor.execute(() -> {
-            AlarmSetter.cancel(getApplication(), saving);
-            savingRepository.delete(saving.getID());
+            deleteSaving.execute(saving);
             loadSavingsBlocking();
         });
     }
 
     public void archiveSaving(Saving saving) {
-        Saving archived = new Saving(saving);
-        archived.setIsArchived(Saving.IS_ARCHIVE);
         executor.execute(() -> {
-            savingRepository.update(archived);
+            setArchived.execute(saving.getID(), true);
             loadSavingsBlocking();
         });
     }
 
     public void deposit(Saving saving, double amount) {
         executor.execute(() -> {
-            savingRepository.applyTransaction(saving.getID(), amount, TransactionType.DEPOSIT);
+            makeTransaction.execute(saving.getID(), amount, TransactionType.DEPOSIT);
             loadSavingsBlocking();
         });
     }
 
+    /** @return false right away if the (possibly stale) balance on screen cannot cover the amount */
     public boolean withdraw(Saving saving, double amount) {
         if (saving.getCurrentSaving() - amount < 0) return false;
         executor.execute(() -> {
-            savingRepository.applyTransaction(saving.getID(), amount, TransactionType.WITHDRAW);
+            makeTransaction.execute(saving.getID(), amount, TransactionType.WITHDRAW);
             loadSavingsBlocking();
         });
         return true;

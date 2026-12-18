@@ -16,10 +16,9 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.eipna.centsation.R;
-import com.eipna.centsation.data.Currency;
-import com.eipna.centsation.data.saving.Saving;
-import com.eipna.centsation.data.saving.SavingOperation;
-import com.eipna.centsation.util.AlarmSetter;
+import com.eipna.centsation.domain.model.Currency;
+import com.eipna.centsation.domain.model.Saving;
+import com.eipna.centsation.ui.adapters.SavingOperation;
 import com.eipna.centsation.util.DateParser;
 import com.eipna.centsation.util.PreferenceUtil;
 import com.google.android.material.button.MaterialButton;
@@ -59,12 +58,7 @@ public class SavingAdapter extends ListAdapter<Saving, SavingAdapter.ViewHolder>
 
         @Override
         public boolean areContentsTheSame(@NonNull Saving oldItem, @NonNull Saving newItem) {
-            return Objects.equals(oldItem.getName(), newItem.getName())
-                    && oldItem.getCurrentSaving() == newItem.getCurrentSaving()
-                    && oldItem.getGoal() == newItem.getGoal()
-                    && Objects.equals(oldItem.getNotes(), newItem.getNotes())
-                    && oldItem.getDeadline() == newItem.getDeadline()
-                    && oldItem.getIsArchived() == newItem.getIsArchived();
+            return oldItem.equals(newItem);
         }
     };
 
@@ -132,7 +126,7 @@ public class SavingAdapter extends ListAdapter<Saving, SavingAdapter.ViewHolder>
         public void bind(Saving currentSaving, PreferenceUtil preferences) {
             String currencySymbol = Currency.getSymbol(preferences.getCurrency());
             String deadlineFormat = preferences.getDeadlineFormat();
-            int percentValue = (int) ((currentSaving.getCurrentSaving() / currentSaving.getGoal()) * 100);
+            int percentValue = currentSaving.getProgressPercent();
 
             if (Currency.isRTLCurrency(preferences.getCurrency())) {
                 description.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
@@ -144,7 +138,7 @@ public class SavingAdapter extends ListAdapter<Saving, SavingAdapter.ViewHolder>
                 goal.setTextDirection(View.TEXT_DIRECTION_LTR);
             }
 
-            if (currentSaving.getIsArchived() == Saving.IS_ARCHIVE) {
+            if (currentSaving.isArchived()) {
                 archive.setVisibility(View.GONE);
                 update.setVisibility(View.GONE);
                 name.setAlpha(0.6f);
@@ -157,14 +151,13 @@ public class SavingAdapter extends ListAdapter<Saving, SavingAdapter.ViewHolder>
                 name.setText(currentSaving.getName());
             }
 
-            String notes = currentSaving.getNotes();
-            share.setVisibility((notes == null || notes.isEmpty()) ? View.GONE : View.VISIBLE);
+            share.setVisibility(currentSaving.getNotes().isEmpty() ? View.GONE : View.VISIBLE);
 
-            deadline.setVisibility(currentSaving.getDeadline() == AlarmSetter.NO_ALARM ? View.GONE : View.VISIBLE);
+            deadline.setVisibility(!currentSaving.hasDeadline() ? View.GONE : View.VISIBLE);
             deadline.setText(String.format("Deadline: %s", DateParser.getStringDate(currentSaving.getDeadline(), deadlineFormat)));
 
             percent.setText(String.format("(%s%c)", percentValue, '%'));
-            parent.setChecked(currentSaving.getCurrentSaving() >= currentSaving.getGoal());
+            parent.setChecked(currentSaving.isGoalReached());
             saving.setText(String.format("%s%s", currencySymbol, NumberFormat.getInstance().format(currentSaving.getCurrentSaving())));
             goal.setText(String.format("%s%s", currencySymbol, NumberFormat.getInstance().format(currentSaving.getGoal())));
             progress.setProgress(percentValue, true);

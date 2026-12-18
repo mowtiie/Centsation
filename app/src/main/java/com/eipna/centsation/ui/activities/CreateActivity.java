@@ -23,11 +23,12 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.eipna.centsation.R;
-import com.eipna.centsation.data.Currency;
-import com.eipna.centsation.data.saving.Saving;
-import com.eipna.centsation.domain.repository.SavingRepository;
+import com.eipna.centsation.domain.model.Currency;
+import com.eipna.centsation.domain.model.Saving;
+import com.eipna.centsation.domain.model.AmountValidator;
+import com.eipna.centsation.domain.usecase.CreateSaving;
+import com.eipna.centsation.ui.common.ValidationMessages;
 import com.eipna.centsation.databinding.ActivityCreateBinding;
-import com.eipna.centsation.util.AlarmSetter;
 import com.eipna.centsation.util.DateParser;
 import com.google.android.material.datepicker.CalendarConstraints;
 import com.google.android.material.datepicker.DateValidatorPointForward;
@@ -43,7 +44,7 @@ public class CreateActivity extends CentsationActivity {
 
     private ActivityCreateBinding binding;
     @Inject
-    SavingRepository savingRepository;
+    CreateSaving createSaving;
     private long selectedDeadline;
     private String selectedCurrencySymbol;
 
@@ -73,7 +74,7 @@ public class CreateActivity extends CentsationActivity {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
-        selectedDeadline = AlarmSetter.NO_ALARM;
+        selectedDeadline = Saving.NO_DEADLINE;
 
         selectedCurrencySymbol = Currency.getSymbol(preferenceUtil.getCurrency());
         binding.fieldSavingCurrentSavingLayout.setPrefixText(selectedCurrencySymbol);
@@ -95,47 +96,25 @@ public class CreateActivity extends CentsationActivity {
     }
 
     private void createSaving() {
-        String nameText = Objects.requireNonNull(binding.fieldSavingNameText.getText()).toString();
+        String nameText = Objects.requireNonNull(binding.fieldSavingNameText.getText()).toString().trim();
         String currentSavingText = Objects.requireNonNull(binding.fieldSavingCurrentSavingText.getText()).toString();
         String goalText = Objects.requireNonNull(binding.fieldSavingGoalText.getText()).toString();
         String notesText = Objects.requireNonNull(binding.fieldSavingNotesText.getText()).toString();
         String deadlineText = Objects.requireNonNull(binding.fieldSavingDeadlineText.getText()).toString();
 
+        AmountValidator.Result currentSaving = AmountValidator.validate(currentSavingText, AmountValidator.Rule.NON_NEGATIVE);
+        AmountValidator.Result goal = AmountValidator.validate(goalText, AmountValidator.Rule.POSITIVE);
+
         binding.fieldSavingNameLayout.setError(nameText.isEmpty() ? getString(R.string.field_error_required) : null);
-        binding.fieldSavingCurrentSavingLayout.setError(currentSavingText.isEmpty() ? getString(R.string.field_error_required) : null);
-        binding.fieldSavingGoalLayout.setError(goalText.isEmpty() ? getString(R.string.field_error_required) : null);
-        if (nameText.isEmpty() || currentSavingText.isEmpty() || goalText.isEmpty()) return;
+        binding.fieldSavingCurrentSavingLayout.setError(ValidationMessages.of(this, currentSaving));
+        binding.fieldSavingGoalLayout.setError(ValidationMessages.of(this, goal));
+        if (nameText.isEmpty() || !currentSaving.isValid() || !goal.isValid()) return;
 
-        double currentSaving;
-        try {
-            currentSaving = Double.parseDouble(currentSavingText);
-        } catch (NumberFormatException e) {
-            binding.fieldSavingCurrentSavingLayout.setError(getString(R.string.field_error_invalid_number));
+        long deadline = deadlineText.isEmpty() ? Saving.NO_DEADLINE : selectedDeadline;
+        if (!createSaving.execute(nameText, currentSaving.getValue(), goal.getValue(), notesText, deadline)) {
+            Toast.makeText(this, R.string.toast_save_failed, Toast.LENGTH_SHORT).show();
             return;
         }
-
-        double goal;
-        try {
-            goal = Double.parseDouble(goalText);
-        } catch (NumberFormatException e) {
-            binding.fieldSavingGoalLayout.setError(getString(R.string.field_error_invalid_number));
-            return;
-        }
-
-        Saving createdSaving = new Saving();
-        createdSaving.setID(UUID.randomUUID().toString());
-        createdSaving.setName(nameText);
-        createdSaving.setCurrentSaving(currentSaving);
-        createdSaving.setGoal(goal);
-        createdSaving.setNotes(notesText);
-        createdSaving.setIsArchived(Saving.NOT_ARCHIVE);
-        createdSaving.setDeadline(selectedDeadline);
-
-        if (!deadlineText.isEmpty()) {
-            AlarmSetter.set(this, createdSaving);
-        }
-
-        savingRepository.create(createdSaving);
         setResult(RESULT_OK);
         finish();
     }

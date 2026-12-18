@@ -16,9 +16,9 @@ import com.eipna.centsation.data.local.SavingDao;
 import com.eipna.centsation.data.local.TransactionDao;
 import com.eipna.centsation.data.repository.SavingRepositoryImpl;
 import com.eipna.centsation.data.repository.TransactionRepositoryImpl;
-import com.eipna.centsation.data.saving.Saving;
-import com.eipna.centsation.data.transaction.Transaction;
-import com.eipna.centsation.data.transaction.TransactionType;
+import com.eipna.centsation.domain.model.Saving;
+import com.eipna.centsation.domain.model.Transaction;
+import com.eipna.centsation.domain.model.TransactionType;
 
 import org.junit.After;
 import org.junit.Before;
@@ -62,15 +62,7 @@ public class SavingRepositoryInstrumentedTest {
     }
 
     private static Saving saving(String id, double current, double goal) {
-        Saving s = new Saving();
-        s.setID(id);
-        s.setName("Saving " + id);
-        s.setCurrentSaving(current);
-        s.setGoal(goal);
-        s.setNotes("");
-        s.setIsArchived(Saving.NOT_ARCHIVE);
-        s.setDeadline(0);
-        return s;
+        return new Saving(id, "Saving " + id, current, goal, "", false, Saving.NO_DEADLINE);
     }
 
     @Test
@@ -80,7 +72,7 @@ public class SavingRepositoryInstrumentedTest {
         assertEquals(25, savings.getSaving("a").getCurrentSaving(), 0.0);
         List<Transaction> history = transactions.getForSaving("a");
         assertEquals(1, history.size());
-        assertEquals(TransactionType.CREATED.VALUE, history.get(0).getType());
+        assertEquals(TransactionType.CREATED, history.get(0).getType());
     }
 
     @Test
@@ -156,12 +148,11 @@ public class SavingRepositoryInstrumentedTest {
         Saving stale = savings.getSaving("a");
         savings.applyTransaction("a", 5, TransactionType.DEPOSIT);
 
-        stale.setIsArchived(Saving.IS_ARCHIVE);
-        savings.update(stale);
+        savings.update(stale.withArchived(true));
 
         Saving stored = savings.getSaving("a");
         assertEquals(15, stored.getCurrentSaving(), 0.0);
-        assertEquals(Saving.IS_ARCHIVE, stored.getIsArchived());
+        assertTrue(stored.isArchived());
     }
 
     @Test
@@ -175,11 +166,7 @@ public class SavingRepositoryInstrumentedTest {
 
     @Test
     public void importAll_twice_doesNotDuplicateAnything() {
-        Transaction t = new Transaction();
-        t.setSavingID("a");
-        t.setAmount(10);
-        t.setType(TransactionType.CREATED.VALUE);
-        t.setDate(1L);
+        Transaction t = new Transaction(Transaction.NEW_ID, "a", 10, TransactionType.CREATED, 1L);
         List<Saving> incoming = Collections.singletonList(saving("a", 10, 100));
         List<Transaction> incomingTransactions = Arrays.asList(t);
 
@@ -192,11 +179,7 @@ public class SavingRepositoryInstrumentedTest {
 
     @Test
     public void importAll_ignoresTransactionsOfUnknownSavings() {
-        Transaction orphan = new Transaction();
-        orphan.setSavingID("ghost");
-        orphan.setAmount(1);
-        orphan.setType(TransactionType.DEPOSIT.VALUE);
-        orphan.setDate(1L);
+        Transaction orphan = new Transaction(Transaction.NEW_ID, "ghost", 1, TransactionType.DEPOSIT, 1L);
 
         savings.importAll(Collections.<Saving>emptyList(), Collections.singletonList(orphan));
 

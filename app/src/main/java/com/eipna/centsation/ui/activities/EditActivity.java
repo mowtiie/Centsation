@@ -23,12 +23,14 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.eipna.centsation.R;
-import com.eipna.centsation.data.Currency;
+import com.eipna.centsation.domain.model.Currency;
 import com.eipna.centsation.data.local.DbContract;
-import com.eipna.centsation.data.saving.Saving;
+import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.repository.SavingRepository;
 import com.eipna.centsation.databinding.ActivityEditBinding;
-import com.eipna.centsation.util.AlarmSetter;
+import com.eipna.centsation.domain.model.AmountValidator;
+import com.eipna.centsation.domain.usecase.UpdateSaving;
+import com.eipna.centsation.ui.common.ValidationMessages;
 import com.eipna.centsation.util.DateParser;
 import com.google.android.material.datepicker.CalendarConstraints;
 import com.google.android.material.datepicker.DateValidatorPointForward;
@@ -45,6 +47,10 @@ public class EditActivity extends CentsationActivity {
     private ActivityEditBinding binding;
     @Inject
     SavingRepository savingRepository;
+    @Inject
+    UpdateSaving updateSaving;
+
+    private long selectedDeadline;
     private Saving currentSaving;
 
     private final ActivityResultLauncher<String> requestNotificationPermissionLauncher =
@@ -75,17 +81,23 @@ public class EditActivity extends CentsationActivity {
 
         String savingIDExtra = getIntent().getStringExtra(DbContract.COLUMN_SAVING_ID);
 
-        currentSaving = savingRepository.getSaving(savingIDExtra);
+        currentSaving = savingIDExtra == null ? null : savingRepository.getSaving(savingIDExtra);
+        if (currentSaving == null) {
+            Toast.makeText(this, R.string.toast_saving_not_found, Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+        selectedDeadline = currentSaving.getDeadline();
 
         String selectedCurrencySymbol = Currency.getSymbol(preferenceUtil.getCurrency());
         binding.fieldSavingGoalLayout.setPrefixText(selectedCurrencySymbol);
 
         binding.fieldSavingNameText.setText(currentSaving.getName());
-        binding.fieldSavingGoalText.setText(String.format(Locale.getDefault(), "%.2f", currentSaving.getGoal()));
+        binding.fieldSavingGoalText.setText(String.format(Locale.US, "%.2f", currentSaving.getGoal()));
         binding.fieldSavingNotesText.setText(currentSaving.getNotes());
         binding.fieldSavingDeadlineLayout.setEndIconVisible(false);
 
-        if (currentSaving.getDeadline() != AlarmSetter.NO_ALARM) {
+        if (currentSaving.hasDeadline()) {
             String deadlineFormat = preferenceUtil.getDeadlineFormat();
             binding.fieldSavingDeadlineLayout.setEndIconVisible(true);
             binding.fieldSavingDeadlineText.setText(DateParser.getStringDate(currentSaving.getDeadline(), deadlineFormat));
@@ -134,7 +146,7 @@ public class EditActivity extends CentsationActivity {
             calendar.set(Calendar.SECOND, 0);
             calendar.set(Calendar.MILLISECOND, 0);
 
-            currentSaving.setDeadline(calendar.getTimeInMillis());
+            selectedDeadline = calendar.getTimeInMillis();
             String deadlineFormat = preferenceUtil.getDeadlineFormat();
 
             binding.fieldSavingDeadlineText.setText(DateParser.getStringDate(selection, deadlineFormat));
@@ -151,42 +163,22 @@ public class EditActivity extends CentsationActivity {
     }
 
     private void editSaving() {
-        String nameText = Objects.requireNonNull(binding.fieldSavingNameText.getText()).toString();
+        String nameText = Objects.requireNonNull(binding.fieldSavingNameText.getText()).toString().trim();
         String goalText = Objects.requireNonNull(binding.fieldSavingGoalText.getText()).toString();
         String notesText = Objects.requireNonNull(binding.fieldSavingNotesText.getText()).toString();
         String deadlineText = Objects.requireNonNull(binding.fieldSavingDeadlineText.getText()).toString();
 
-        binding.fieldSavingNameLayout.setError(
-                nameText.isEmpty() ? getString(R.string.field_error_required) : null);
-        binding.fieldSavingGoalLayout.setError(
-                goalText.isEmpty() ? getString(R.string.field_error_required) : null);
-        if (nameText.isEmpty() || goalText.isEmpty()) return;
+        AmountValidator.Result goal = AmountValidator.validate(goalText, AmountValidator.Rule.POSITIVE);
 
-        double goal;
-        try {
-            goal = Double.parseDouble(goalText);
-        } catch (NumberFormatException e) {
-            binding.fieldSavingGoalLayout.setError(getString(R.string.field_error_invalid_number));
+        binding.fieldSavingNameLayout.setError(nameText.isEmpty() ? getString(R.string.field_error_required) : null);
+        binding.fieldSavingGoalLayout.setError(ValidationMessages.of(this, goal));
+        if (nameText.isEmpty() || !goal.isValid()) return;
+
+        long deadline = deadlineText.isEmpty() ? Saving.NO_DEADLINE : selectedDeadline;
+        if (!updateSaving.execute(currentSaving.getID(), nameText, goal.getValue(), notesText, deadline)) {
+            Toast.makeText(this, R.string.toast_save_failed, Toast.LENGTH_SHORT).show();
             return;
         }
-
-        Saving editedSaving = new Saving();
-        editedSaving.setID(currentSaving.getID());
-        editedSaving.setName(nameText);
-        editedSaving.setCurrentSaving(currentSaving.getCurrentSaving());
-        editedSaving.setGoal(goal);
-        editedSaving.setNotes(notesText);
-        editedSaving.setIsArchived(currentSaving.getIsArchived());
-        editedSaving.setDeadline(currentSaving.getDeadline());
-
-        if (deadlineText.isEmpty()) {
-            AlarmSetter.cancel(this, editedSaving);
-            editedSaving.setDeadline(AlarmSetter.NO_ALARM);
-        } else {
-            AlarmSetter.set(this, editedSaving);
-        }
-
-        savingRepository.update(editedSaving);
         setResult(RESULT_OK);
         finish();
     }

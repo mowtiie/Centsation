@@ -14,9 +14,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.textview.MaterialTextView;
 import com.eipna.centsation.R;
-import com.eipna.centsation.data.Currency;
-import com.eipna.centsation.data.transaction.Transaction;
-import com.eipna.centsation.data.transaction.TransactionType;
+import com.eipna.centsation.domain.model.Currency;
+import com.eipna.centsation.domain.model.Transaction;
 import com.eipna.centsation.util.DateParser;
 import com.eipna.centsation.util.PreferenceUtil;
 
@@ -84,11 +83,11 @@ public class TransactionAdapter extends ListAdapter<Transaction, TransactionAdap
 
             date.setText(DateParser.getStringDate(currentTransaction.getDate()));
 
-            if (currentTransaction.getType().equals(TransactionType.DEPOSIT.VALUE) || currentTransaction.getType().equals(TransactionType.CREATED.VALUE)) {
+            if (currentTransaction.getType().isCredit()) {
                 parent.setCardBackgroundColor(depositCardColor);
                 amount.setTextColor(depositTextColor);
                 amount.setText(String.format("%c%s%s", '+', selectedCurrencySymbol, NumberFormat.getInstance().format(currentTransaction.getAmount())));
-            } else if (currentTransaction.getType().equals(TransactionType.WITHDRAW.VALUE)) {
+            } else {
                 parent.setCardBackgroundColor(withdrawCardColor);
                 amount.setTextColor(withdrawTextColor);
                 amount.setText(String.format("%c%s%s", '-', selectedCurrencySymbol, NumberFormat.getInstance().format(currentTransaction.getAmount())));

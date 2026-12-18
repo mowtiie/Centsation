@@ -23,6 +23,16 @@
     <string name="field_error_negative_saving">Saving cannot be negative</string>
     <string name="field_error_invalid_number">Please enter a valid number</string>
 
+    <string name="field_error_not_positive">Amount must be greater than zero</string>
+    <string name="field_error_too_large">Amount is too large</string>
+
+    <string name="toast_save_failed">Could not save. Please try again.</string>
+    <string name="toast_saving_not_found">Saving not found</string>
+
+    <string name="notification_channel_deadline">Deadlines</string>
+    <string name="notification_deadline_title">%1$s Deadline!</string>
+    <string name="notification_deadline_body">The deadline for your %1$s is today.</string>
+
     <string name="field_saving_name">Name</string>
     <string name="field_saving_current_saving">Current Saving</string>
     <string name="field_transaction_amount">Amount</string>

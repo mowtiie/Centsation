@@ -13,7 +13,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.eipna.centsation.data.local.DbContract;
-import com.eipna.centsation.data.transaction.Transaction;
+import com.eipna.centsation.domain.model.Transaction;
 import com.eipna.centsation.databinding.ActivityHistoryBinding;
 import com.eipna.centsation.ui.adapters.TransactionAdapter;
 import com.eipna.centsation.ui.viewmodel.HistoryViewModel;

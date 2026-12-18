@@ -3,9 +3,9 @@ package com.eipna.centsation.domain.repository;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.eipna.centsation.data.saving.Saving;
-import com.eipna.centsation.data.transaction.Transaction;
-import com.eipna.centsation.data.transaction.TransactionType;
+import com.eipna.centsation.domain.model.Saving;
+import com.eipna.centsation.domain.model.Transaction;
+import com.eipna.centsation.domain.model.TransactionType;
 
 import java.util.List;
 
@@ -28,7 +28,7 @@ public interface SavingRepository {
     Saving getSaving(@NonNull String savingID);
 
     @NonNull
-    List<Saving> getSavings(int isArchive);
+    List<Saving> getSavings(boolean archived);
 
     @NonNull
     List<Saving> getAllSavings();

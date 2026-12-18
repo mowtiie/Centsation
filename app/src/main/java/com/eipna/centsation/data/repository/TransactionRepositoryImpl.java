@@ -3,7 +3,7 @@ package com.eipna.centsation.data.repository;
 import androidx.annotation.NonNull;
 
 import com.eipna.centsation.data.local.TransactionDao;
-import com.eipna.centsation.data.transaction.Transaction;
+import com.eipna.centsation.domain.model.Transaction;
 import com.eipna.centsation.domain.repository.TransactionRepository;
 
 import java.util.List;

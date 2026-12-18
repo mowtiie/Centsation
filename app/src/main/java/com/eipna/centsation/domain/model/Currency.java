@@ -1,4 +1,4 @@
-package com.eipna.centsation.data;
+package com.eipna.centsation.domain.model;
 
 public enum Currency {
     AFGHANI("Afghan Afghani", "AFN", "؋"),

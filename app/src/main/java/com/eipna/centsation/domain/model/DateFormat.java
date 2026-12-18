@@ -1,4 +1,4 @@
-package com.eipna.centsation.data;
+package com.eipna.centsation.domain.model;
 
 public enum DateFormat {
     EEEE_MMMM_DD_YYYY("EEEE, MMMM dd yyyy"),

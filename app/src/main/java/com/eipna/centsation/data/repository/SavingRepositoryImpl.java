@@ -8,9 +8,9 @@ import androidx.annotation.Nullable;
 import com.eipna.centsation.data.local.CentsationDatabase;
 import com.eipna.centsation.data.local.SavingDao;
 import com.eipna.centsation.data.local.TransactionDao;
-import com.eipna.centsation.data.saving.Saving;
-import com.eipna.centsation.data.transaction.Transaction;
-import com.eipna.centsation.data.transaction.TransactionType;
+import com.eipna.centsation.domain.model.Saving;
+import com.eipna.centsation.domain.model.Transaction;
+import com.eipna.centsation.domain.model.TransactionType;
 import com.eipna.centsation.domain.repository.SavingRepository;
 
 import java.util.ArrayList;
@@ -67,8 +67,8 @@ public class SavingRepositoryImpl implements SavingRepository {
 
     @NonNull
     @Override
-    public List<Saving> getSavings(int isArchive) {
-        return savingDao.getByArchived(isArchive);
+    public List<Saving> getSavings(boolean archived) {
+        return savingDao.getByArchived(archived);
     }
 
     @NonNull
@@ -126,11 +126,6 @@ public class SavingRepositoryImpl implements SavingRepository {
     }
 
     private static Transaction newTransaction(String savingID, double amount, TransactionType type) {
-        Transaction transaction = new Transaction();
-        transaction.setSavingID(savingID);
-        transaction.setAmount(Math.abs(amount));
-        transaction.setType(type.VALUE);
-        transaction.setDate(System.currentTimeMillis());
-        return transaction;
+        return new Transaction(Transaction.NEW_ID, savingID, Math.abs(amount), type, System.currentTimeMillis());
     }
 }

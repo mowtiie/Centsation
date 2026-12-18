@@ -25,11 +25,13 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.eipna.centsation.R;
-import com.eipna.centsation.data.Currency;
+import com.eipna.centsation.domain.model.Currency;
 import com.eipna.centsation.data.local.DbContract;
-import com.eipna.centsation.data.saving.Saving;
-import com.eipna.centsation.data.saving.SavingOperation;
-import com.eipna.centsation.data.saving.SavingSort;
+import com.eipna.centsation.domain.model.Saving;
+import com.eipna.centsation.ui.adapters.SavingOperation;
+import com.eipna.centsation.domain.model.AmountValidator;
+import com.eipna.centsation.domain.model.SortCriteria;
+import com.eipna.centsation.ui.common.ValidationMessages;
 import com.eipna.centsation.databinding.ActivityMainBinding;
 import com.eipna.centsation.ui.adapters.SavingAdapter;
 import com.eipna.centsation.ui.viewmodel.MainViewModel;
@@ -130,21 +132,21 @@ public class MainActivity extends CentsationActivity implements SavingAdapter.Li
     }
 
     private void loadSortingMenu(Menu menu) {
-        String criteria = viewModel.getSortCriteria();
-        if (SavingSort.NAME.SORT.equals(criteria)) {
-            menu.findItem(R.id.sort_name).setChecked(true);
-        } else if (SavingSort.VALUE.SORT.equals(criteria)) {
-            menu.findItem(R.id.sort_value).setChecked(true);
-        } else if (SavingSort.GOAL.SORT.equals(criteria)) {
-            menu.findItem(R.id.sort_goal).setChecked(true);
-        } else if (SavingSort.DEADLINE.SORT.equals(criteria)) {
-            menu.findItem(R.id.sort_deadline).setChecked(true);
-        }
+        menu.findItem(menuIdFor(viewModel.getSortCriteria())).setChecked(true);
+        menu.findItem(viewModel.isSortAscending() ? R.id.sort_ascending : R.id.sort_descending).setChecked(true);
+    }
 
-        if (viewModel.isSortAscending()) {
-            menu.findItem(R.id.sort_ascending).setChecked(true);
-        } else {
-            menu.findItem(R.id.sort_descending).setChecked(true);
+    private static int menuIdFor(SortCriteria criteria) {
+        switch (criteria) {
+            case VALUE:
+                return R.id.sort_value;
+            case GOAL:
+                return R.id.sort_goal;
+            case DEADLINE:
+                return R.id.sort_deadline;
+            case NAME:
+            default:
+                return R.id.sort_name;
         }
     }
 
@@ -165,10 +167,10 @@ public class MainActivity extends CentsationActivity implements SavingAdapter.Li
             return true;
         }
 
-        if (id == R.id.sort_name) return applySortCriteria(item, SavingSort.NAME.SORT);
-        if (id == R.id.sort_value) return applySortCriteria(item, SavingSort.VALUE.SORT);
-        if (id == R.id.sort_goal) return applySortCriteria(item, SavingSort.GOAL.SORT);
-        if (id == R.id.sort_deadline) return applySortCriteria(item, SavingSort.DEADLINE.SORT);
+        if (id == R.id.sort_name) return applySortCriteria(item, SortCriteria.NAME);
+        if (id == R.id.sort_value) return applySortCriteria(item, SortCriteria.VALUE);
+        if (id == R.id.sort_goal) return applySortCriteria(item, SortCriteria.GOAL);
+        if (id == R.id.sort_deadline) return applySortCriteria(item, SortCriteria.DEADLINE);
 
         if (id == R.id.sort_ascending) return applySortOrder(item, true);
         if (id == R.id.sort_descending) return applySortOrder(item, false);
@@ -176,7 +178,7 @@ public class MainActivity extends CentsationActivity implements SavingAdapter.Li
         return super.onOptionsItemSelected(item);
     }
 
-    private boolean applySortCriteria(MenuItem item, String criteria) {
+    private boolean applySortCriteria(MenuItem item, SortCriteria criteria) {
         item.setChecked(true);
         viewModel.setSortCriteria(criteria);
         return true;
@@ -258,18 +260,12 @@ public class MainActivity extends CentsationActivity implements SavingAdapter.Li
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
                 String amountText = Objects.requireNonNull(amountInput.getText()).toString();
 
-                if (amountText.isEmpty()) {
-                    amountLayout.setError(getString(R.string.field_error_required));
+                AmountValidator.Result checked = AmountValidator.validate(amountText, AmountValidator.Rule.POSITIVE);
+                if (!checked.isValid()) {
+                    amountLayout.setError(ValidationMessages.of(this, checked));
                     return;
                 }
-
-                double amount;
-                try {
-                    amount = Double.parseDouble(amountText);
-                } catch (NumberFormatException e) {
-                    amountLayout.setError(getString(R.string.field_error_invalid_number));
-                    return;
-                }
+                double amount = checked.getValue();
 
                 if (depositOption.isChecked()) {
                     viewModel.deposit(selectedSaving, amount);
