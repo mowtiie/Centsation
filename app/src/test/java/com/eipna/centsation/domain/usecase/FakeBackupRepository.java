@@ -1,0 +1,31 @@
+package com.eipna.centsation.domain.usecase;
+
+import android.net.Uri;
+
+import androidx.annotation.NonNull;
+
+import com.eipna.centsation.domain.model.BackupFormatException;
+import com.eipna.centsation.domain.model.ImportResult;
+import com.eipna.centsation.domain.repository.BackupRepository;
+
+import java.io.IOException;
+import java.util.Collections;
+
+class FakeBackupRepository implements BackupRepository {
+
+    int exportCalls;
+    ImportResult nextImport = new ImportResult(Collections.emptyList(), 0);
+    BackupFormatException importFailure;
+
+    @Override
+    public void export(@NonNull Uri destination) throws IOException {
+        exportCalls++;
+    }
+
+    @NonNull
+    @Override
+    public ImportResult importFrom(@NonNull Uri source) throws IOException, BackupFormatException {
+        if (importFailure != null) throw importFailure;
+        return nextImport;
+    }
+}

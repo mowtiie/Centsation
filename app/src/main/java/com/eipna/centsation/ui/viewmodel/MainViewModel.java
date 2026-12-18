@@ -12,7 +12,7 @@ import com.eipna.centsation.domain.usecase.DeleteSaving;
 import com.eipna.centsation.domain.usecase.GetSavings;
 import com.eipna.centsation.domain.usecase.MakeTransaction;
 import com.eipna.centsation.domain.usecase.SetArchived;
-import com.eipna.centsation.util.PreferenceUtil;
+import com.eipna.centsation.domain.repository.SortSettings;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +30,7 @@ public class MainViewModel extends ViewModel {
     private final SetArchived setArchived;
     private final DeleteSaving deleteSaving;
     private final MakeTransaction makeTransaction;
-    private final PreferenceUtil preferences;
+    private final SortSettings sortSettings;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
@@ -41,14 +41,14 @@ public class MainViewModel extends ViewModel {
 
     @Inject
     public MainViewModel(GetSavings getSavings, SetArchived setArchived, DeleteSaving deleteSaving,
-                         MakeTransaction makeTransaction, PreferenceUtil preferences) {
+                         MakeTransaction makeTransaction, SortSettings sortSettings) {
         this.getSavings = getSavings;
         this.setArchived = setArchived;
         this.deleteSaving = deleteSaving;
         this.makeTransaction = makeTransaction;
-        this.preferences = preferences;
-        this.sortCriteria = SortCriteria.fromValue(preferences.getSortCriteria());
-        this.isSortAscending = preferences.getSortOrder();
+        this.sortSettings = sortSettings;
+        this.sortCriteria = sortSettings.getSortCriteria();
+        this.isSortAscending = sortSettings.isSortAscending();
     }
 
     public LiveData<List<Saving>> getSavings() {
@@ -75,7 +75,7 @@ public class MainViewModel extends ViewModel {
     public void setSortCriteria(@NonNull SortCriteria criteria) {
         this.sortCriteria = criteria;
         executor.execute(() -> {
-            preferences.setSortCriteria(criteria.getValue());
+            sortSettings.setSortCriteria(criteria);
             resortCurrentList();
         });
     }
@@ -83,7 +83,7 @@ public class MainViewModel extends ViewModel {
     public void setSortAscending(boolean ascending) {
         this.isSortAscending = ascending;
         executor.execute(() -> {
-            preferences.setSortOrder(ascending);
+            sortSettings.setSortAscending(ascending);
             resortCurrentList();
         });
     }

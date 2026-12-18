@@ -17,7 +17,7 @@ import com.eipna.centsation.R;
 import com.eipna.centsation.domain.model.Currency;
 import com.eipna.centsation.domain.model.Transaction;
 import com.eipna.centsation.util.DateParser;
-import com.eipna.centsation.util.PreferenceUtil;
+import com.eipna.centsation.domain.repository.DisplaySettings;
 
 import java.util.Objects;
 
@@ -39,12 +39,12 @@ public class TransactionAdapter extends ListAdapter<Transaction, TransactionAdap
             };
 
     private final Context context;
-    private final PreferenceUtil preferenceUtil;
+    private final DisplaySettings settings;
 
-    public TransactionAdapter(Context context) {
+    public TransactionAdapter(Context context, DisplaySettings settings) {
         super(DIFF_CALLBACK);
         this.context = context;
-        this.preferenceUtil = new PreferenceUtil(context);
+        this.settings = settings;
     }
 
     @NonNull
@@ -57,7 +57,7 @@ public class TransactionAdapter extends ListAdapter<Transaction, TransactionAdap
 
     @Override
     public void onBindViewHolder(@NonNull TransactionAdapter.ViewHolder holder, int position) {
-        holder.bind(getItem(position), preferenceUtil, context);
+        holder.bind(getItem(position), settings, context);
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
@@ -72,8 +72,8 @@ public class TransactionAdapter extends ListAdapter<Transaction, TransactionAdap
             date = itemView.findViewById(R.id.transaction_date);
         }
 
-        public void bind(Transaction currentTransaction, PreferenceUtil preferenceUtil, Context context) {
-            String selectedCurrencySymbol = Currency.getSymbol(preferenceUtil.getCurrency());
+        public void bind(Transaction currentTransaction, DisplaySettings settings, Context context) {
+            String selectedCurrencySymbol = settings.getCurrency().SYMBOL;
 
             int depositCardColor = context.getResources().getColor(R.color.md_theme_primaryContainer, itemView.getContext().getTheme());
             int depositTextColor = context.getResources().getColor(R.color.md_theme_onPrimaryContainer, itemView.getContext().getTheme());

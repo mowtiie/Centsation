@@ -20,7 +20,7 @@ import com.eipna.centsation.domain.model.Currency;
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.ui.adapters.SavingOperation;
 import com.eipna.centsation.util.DateParser;
-import com.eipna.centsation.util.PreferenceUtil;
+import com.eipna.centsation.domain.repository.DisplaySettings;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -32,13 +32,13 @@ public class SavingAdapter extends ListAdapter<Saving, SavingAdapter.ViewHolder>
 
     private final Context context;
     private final Listener listener;
-    private final PreferenceUtil preferences;
+    private final DisplaySettings settings;
 
-    public SavingAdapter(Context context, Listener listener) {
+    public SavingAdapter(Context context, Listener listener, DisplaySettings settings) {
         super(DIFF_CALLBACK);
         this.context = context;
         this.listener = listener;
-        this.preferences = new PreferenceUtil(context);
+        this.settings = settings;
     }
 
     public interface Listener {
@@ -72,7 +72,7 @@ public class SavingAdapter extends ListAdapter<Saving, SavingAdapter.ViewHolder>
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Saving currentSaving = getItem(position);
-        holder.bind(currentSaving, preferences);
+        holder.bind(currentSaving, settings);
 
         holder.itemView.setOnClickListener(view -> dispatchClick(holder));
         holder.delete.setOnClickListener(view -> dispatchOperation(holder, SavingOperation.DELETE));
@@ -123,12 +123,13 @@ public class SavingAdapter extends ListAdapter<Saving, SavingAdapter.ViewHolder>
             share = itemView.findViewById(R.id.saving_share);
         }
 
-        public void bind(Saving currentSaving, PreferenceUtil preferences) {
-            String currencySymbol = Currency.getSymbol(preferences.getCurrency());
-            String deadlineFormat = preferences.getDeadlineFormat();
+        public void bind(Saving currentSaving, DisplaySettings settings) {
+            Currency currency = settings.getCurrency();
+            String currencySymbol = currency.SYMBOL;
+            String deadlineFormat = settings.getDateFormat().PATTERN;
             int percentValue = currentSaving.getProgressPercent();
 
-            if (Currency.isRTLCurrency(preferences.getCurrency())) {
+            if (Currency.isRTLCurrency(currency.CODE)) {
                 description.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
                 saving.setTextDirection(View.TEXT_DIRECTION_RTL);
                 goal.setTextDirection(View.TEXT_DIRECTION_RTL);

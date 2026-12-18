@@ -89,7 +89,7 @@ public class EditActivity extends CentsationActivity {
         }
         selectedDeadline = currentSaving.getDeadline();
 
-        String selectedCurrencySymbol = Currency.getSymbol(preferenceUtil.getCurrency());
+        String selectedCurrencySymbol = displaySettings.getCurrency().SYMBOL;
         binding.fieldSavingGoalLayout.setPrefixText(selectedCurrencySymbol);
 
         binding.fieldSavingNameText.setText(currentSaving.getName());
@@ -98,7 +98,7 @@ public class EditActivity extends CentsationActivity {
         binding.fieldSavingDeadlineLayout.setEndIconVisible(false);
 
         if (currentSaving.hasDeadline()) {
-            String deadlineFormat = preferenceUtil.getDeadlineFormat();
+            String deadlineFormat = displaySettings.getDateFormat().PATTERN;
             binding.fieldSavingDeadlineLayout.setEndIconVisible(true);
             binding.fieldSavingDeadlineText.setText(DateParser.getStringDate(currentSaving.getDeadline(), deadlineFormat));
         }
@@ -147,7 +147,7 @@ public class EditActivity extends CentsationActivity {
             calendar.set(Calendar.MILLISECOND, 0);
 
             selectedDeadline = calendar.getTimeInMillis();
-            String deadlineFormat = preferenceUtil.getDeadlineFormat();
+            String deadlineFormat = displaySettings.getDateFormat().PATTERN;
 
             binding.fieldSavingDeadlineText.setText(DateParser.getStringDate(selection, deadlineFormat));
             binding.fieldSavingDeadlineLayout.setEndIconVisible(true);

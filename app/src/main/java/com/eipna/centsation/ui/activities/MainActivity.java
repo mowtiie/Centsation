@@ -90,7 +90,7 @@ public class MainActivity extends CentsationActivity implements SavingAdapter.Li
 
         viewModel = new ViewModelProvider(this).get(MainViewModel.class);
 
-        savingAdapter = new SavingAdapter(this, this);
+        savingAdapter = new SavingAdapter(this, this, displaySettings);
         binding.savingList.setLayoutManager(new LinearLayoutManager(this));
         binding.savingList.setAdapter(savingAdapter);
 
@@ -231,7 +231,7 @@ public class MainActivity extends CentsationActivity implements SavingAdapter.Li
 
     private void showTransactionDialog(Saving selectedSaving) {
         View transactionDialogView = LayoutInflater.from(this).inflate(R.layout.dialog_saving_transaction, null, false);
-        String currentCurrencySymbol = Currency.getSymbol(preferenceUtil.getCurrency());
+        String currentCurrencySymbol = displaySettings.getCurrency().SYMBOL;
 
         TextInputLayout amountLayout = transactionDialogView.findViewById(R.id.field_saving_amount_layout);
         TextInputEditText amountInput = transactionDialogView.findViewById(R.id.field_saving_amount_text);

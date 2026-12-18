@@ -76,7 +76,7 @@ public class CreateActivity extends CentsationActivity {
 
         selectedDeadline = Saving.NO_DEADLINE;
 
-        selectedCurrencySymbol = Currency.getSymbol(preferenceUtil.getCurrency());
+        selectedCurrencySymbol = displaySettings.getCurrency().SYMBOL;
         binding.fieldSavingCurrentSavingLayout.setPrefixText(selectedCurrencySymbol);
         binding.fieldSavingGoalLayout.setPrefixText(selectedCurrencySymbol);
 
@@ -156,7 +156,7 @@ public class CreateActivity extends CentsationActivity {
             calendar.set(Calendar.MILLISECOND, 0);
 
             selectedDeadline = calendar.getTimeInMillis();
-            String deadlineFormat = preferenceUtil.getDeadlineFormat();
+            String deadlineFormat = displaySettings.getDateFormat().PATTERN;
 
             binding.fieldSavingDeadlineText.setText(DateParser.getStringDate(selection, deadlineFormat));
             binding.fieldSavingDeadlineLayout.setEndIconVisible(true);

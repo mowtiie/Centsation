@@ -1,14 +1,8 @@
 package com.eipna.centsation.ui.activities;
 
-import com.eipna.centsation.domain.model.TransactionType;
-import com.eipna.centsation.domain.usecase.RescheduleDeadlines;
-import javax.inject.Inject;
-import dagger.hilt.android.AndroidEntryPoint;
-import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.TextView;
@@ -17,42 +11,30 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.eipna.centsation.R;
-import com.eipna.centsation.domain.model.Currency;
-import com.eipna.centsation.data.local.DbContract;
-import com.eipna.centsation.domain.model.Theme;
-import com.eipna.centsation.domain.model.Saving;
-import com.eipna.centsation.domain.repository.SavingRepository;
-import com.eipna.centsation.domain.model.Transaction;
-import com.eipna.centsation.domain.repository.TransactionRepository;
 import com.eipna.centsation.databinding.ActivitySettingsBinding;
+import com.eipna.centsation.domain.model.Currency;
+import com.eipna.centsation.domain.model.Theme;
+import com.eipna.centsation.ui.common.Event;
+import com.eipna.centsation.ui.common.ThemeApplier;
+import com.eipna.centsation.ui.viewmodel.SettingsViewModel;
 import com.google.android.material.color.DynamicColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import dagger.hilt.android.AndroidEntryPoint;
 
 @AndroidEntryPoint
 public class SettingsActivity extends CentsationActivity {
@@ -93,17 +75,10 @@ public class SettingsActivity extends CentsationActivity {
     @AndroidEntryPoint
     public static class SettingsFragment extends PreferenceFragmentCompat {
 
-        @Inject
-        SavingRepository savingRepository;
-        @Inject
-        TransactionRepository transactionRepository;
-        @Inject
-        RescheduleDeadlines rescheduleDeadlines;
+        private static final String EXPORT_FILE_NAME = "exported_savings.json";
+        private static final String JSON_MIME_TYPE = "application/json";
 
-        private static final String TAG_EXPORT = "SettingsExport";
-        private static final String TAG_IMPORT = "SettingsImport";
-
-        private final ExecutorService executor = Executors.newSingleThreadExecutor();
+        private SettingsViewModel viewModel;
         private AlertDialog progressDialog;
 
         private ListPreference listContrast;
@@ -118,22 +93,14 @@ public class SettingsActivity extends CentsationActivity {
 
         private final ActivityResultLauncher<Intent> exportDataLauncher =
                 registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                    if (result.getResultCode() == RESULT_OK) {
-                        Intent data = result.getData();
-                        if (data != null) {
-                            exportJSON(data.getData());
-                        }
-                    }
+                    Uri uri = uriFrom(result.getResultCode(), result.getData());
+                    if (uri != null) viewModel.export(uri);
                 });
 
         private final ActivityResultLauncher<Intent> importDataLauncher =
                 registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                    if (result.getResultCode() == RESULT_OK) {
-                        Intent data = result.getData();
-                        if (data != null) {
-                            importJSON(data.getData());
-                        }
-                    }
+                    Uri uri = uriFrom(result.getResultCode(), result.getData());
+                    if (uri != null) viewModel.importBackup(uri);
                 });
 
         @Override
@@ -141,13 +108,15 @@ public class SettingsActivity extends CentsationActivity {
             setPreferencesFromResource(R.xml.preferences_settings, rootKey);
             findPreferences();
 
+            viewModel = new ViewModelProvider(this).get(SettingsViewModel.class);
+
             exportSavings.setOnPreferenceClickListener(preference -> {
-                exportData();
+                viewModel.requestExport();
                 return true;
             });
 
             importSavings.setOnPreferenceClickListener(preference -> {
-                importData();
+                launchImportPicker();
                 return true;
             });
 
@@ -155,11 +124,7 @@ public class SettingsActivity extends CentsationActivity {
             listCurrency.setEntryValues(Currency.getCodes());
 
             listTheme.setOnPreferenceChangeListener((preference, newValue) -> {
-                String selectedTheme = (String) newValue;
-                if (selectedTheme.equals(Theme.SYSTEM.VALUE)) AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
-                if (selectedTheme.equals(Theme.BATTERY.VALUE)) AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_AUTO_BATTERY);
-                if (selectedTheme.equals(Theme.LIGHT.VALUE)) AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-                if (selectedTheme.equals(Theme.DARK.VALUE)) AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+                ThemeApplier.applyNightMode(Theme.fromValue((String) newValue));
                 return true;
             });
 
@@ -181,15 +146,16 @@ public class SettingsActivity extends CentsationActivity {
         }
 
         @Override
-        public void onDestroyView() {
-            super.onDestroyView();
-            dismissProgressDialog();
+        public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+            super.onViewCreated(view, savedInstanceState);
+            viewModel.getRunning().observe(getViewLifecycleOwner(), this::onOperationChanged);
+            viewModel.getOutcomes().observe(getViewLifecycleOwner(), this::onOutcome);
         }
 
         @Override
-        public void onDestroy() {
-            super.onDestroy();
-            executor.shutdown();
+        public void onDestroyView() {
+            super.onDestroyView();
+            dismissProgressDialog();
         }
 
         private void findPreferences() {
@@ -204,190 +170,77 @@ public class SettingsActivity extends CentsationActivity {
             importSavings = findPreference("import");
         }
 
-        private void exportData() {
-            Context appContext = requireContext().getApplicationContext();
-            executor.execute(() -> {
-                boolean empty = isSavingsTableEmpty();
-                postToUi(() -> {
-                    if (empty) {
-                        Toast.makeText(requireContext(), R.string.toast_export_no_savings_found, Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    Intent exportIntent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
-                    exportIntent.addCategory(Intent.CATEGORY_OPENABLE);
-                    exportIntent.setType("application/json");
-                    exportIntent.putExtra(Intent.EXTRA_TITLE, "exported_savings.json");
-                    exportDataLauncher.launch(exportIntent);
-                });
-            });
+        @Nullable
+        private static Uri uriFrom(int resultCode, @Nullable Intent data) {
+            if (resultCode != RESULT_OK || data == null) return null;
+            return data.getData();
         }
 
-        private void exportJSON(Uri uri) {
-            showProgressDialog(R.string.progress_exporting);
-            Context appContext = requireContext().getApplicationContext();
-            executor.execute(() -> {
-                boolean success = performExport(appContext, uri);
-                postToUi(() -> {
-                    dismissProgressDialog();
-                    Toast.makeText(requireContext(),
-                            success ? R.string.toast_export_successful : R.string.toast_export_failed,
-                            Toast.LENGTH_SHORT).show();
-                });
-            });
+        private void launchExportPicker() {
+            Intent exportIntent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            exportIntent.addCategory(Intent.CATEGORY_OPENABLE);
+            exportIntent.setType(JSON_MIME_TYPE);
+            exportIntent.putExtra(Intent.EXTRA_TITLE, EXPORT_FILE_NAME);
+            exportDataLauncher.launch(exportIntent);
         }
 
-        private boolean isSavingsTableEmpty() {
-            try {
-                return savingRepository.getAllSavings().isEmpty();
-            } catch (Exception e) {
-                Log.e(TAG_EXPORT, "Could not check savings table", e);
-                return false;
-            }
-        }
-
-        private boolean performExport(Context context, Uri uri) {
-            try {
-                List<Saving> savings = savingRepository.getAllSavings();
-                List<Transaction> transactions = transactionRepository.getAll();
-
-                JSONArray savingJsonArray = new JSONArray();
-                for (Saving saving : savings) {
-                    JSONObject savingObject = new JSONObject();
-                    savingObject.put(DbContract.COLUMN_SAVING_ID, saving.getID());
-                    savingObject.put(DbContract.COLUMN_SAVING_NAME, saving.getName());
-                    savingObject.put(DbContract.COLUMN_SAVING_CURRENT_SAVING, saving.getCurrentSaving());
-                    savingObject.put(DbContract.COLUMN_SAVING_GOAL, saving.getGoal());
-                    savingObject.put(DbContract.COLUMN_SAVING_NOTES, saving.getNotes());
-                    savingObject.put(DbContract.COLUMN_SAVING_IS_ARCHIVED, saving.isArchived() ? 1 : 0);
-                    savingObject.put(DbContract.COLUMN_SAVING_DEADLINE, saving.getDeadline());
-                    savingJsonArray.put(savingObject);
-                }
-
-                JSONArray transactionJsonArray = new JSONArray();
-                for (Transaction transaction : transactions) {
-                    JSONObject transactionObject = new JSONObject();
-                    transactionObject.put(DbContract.COLUMN_TRANSACTION_ID, transaction.getID());
-                    transactionObject.put(DbContract.COLUMN_TRANSACTION_SAVING_ID, transaction.getSavingID());
-                    transactionObject.put(DbContract.COLUMN_TRANSACTION_AMOUNT, transaction.getAmount());
-                    transactionObject.put(DbContract.COLUMN_TRANSACTION_TYPE, transaction.getType().getValue());
-                    transactionObject.put(DbContract.COLUMN_TRANSACTION_DATE, transaction.getDate());
-                    transactionJsonArray.put(transactionObject);
-                }
-
-                JSONObject jsonExport = new JSONObject();
-                jsonExport.put(DbContract.TABLE_SAVING, savingJsonArray);
-                jsonExport.put(DbContract.TABLE_TRANSACTION, transactionJsonArray);
-
-                try (OutputStream out = context.getContentResolver().openOutputStream(uri)) {
-                    if (out == null) {
-                        Log.e(TAG_EXPORT, "openOutputStream returned null for " + uri);
-                        return false;
-                    }
-                    out.write(jsonExport.toString().getBytes(StandardCharsets.UTF_8));
-                }
-                return true;
-            } catch (Exception e) {
-                Log.e(TAG_EXPORT, "Export failed", e);
-                return false;
-            }
-        }
-
-        private void importData() {
+        private void launchImportPicker() {
             Intent importIntent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             importIntent.addCategory(Intent.CATEGORY_OPENABLE);
-            importIntent.setType("application/json");
+            importIntent.setType(JSON_MIME_TYPE);
             importDataLauncher.launch(importIntent);
         }
 
-        private void importJSON(Uri uri) {
-            showProgressDialog(R.string.progress_importing);
-            Context appContext = requireContext().getApplicationContext();
-            executor.execute(() -> {
-                boolean success = performImport(appContext, uri);
-                postToUi(() -> {
-                    dismissProgressDialog();
-                    Toast.makeText(requireContext(),
-                            success ? R.string.toast_import_successful : R.string.toast_import_failed,
-                            Toast.LENGTH_SHORT).show();
-                });
-            });
-        }
-
-        private boolean performImport(Context context, Uri uri) {
-            String jsonContent;
-            try (InputStream rawStream = context.getContentResolver().openInputStream(uri)) {
-                if (rawStream == null) {
-                    Log.e(TAG_IMPORT, "openInputStream returned null for " + uri);
-                    return false;
-                }
-
-                BufferedReader reader = new BufferedReader(new InputStreamReader(rawStream, StandardCharsets.UTF_8));
-                StringBuilder jsonBuilder = new StringBuilder();
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    jsonBuilder.append(line);
-                }
-                jsonContent = jsonBuilder.toString();
-            } catch (Exception e) {
-                Log.e(TAG_IMPORT, "Could not read input file", e);
-                return false;
-            }
-
-            try {
-                JSONObject jsonImport = new JSONObject(jsonContent);
-                List<Saving> savings = parseSavings(jsonImport.getJSONArray(DbContract.TABLE_SAVING));
-                List<Transaction> transactions = parseTransactions(jsonImport.getJSONArray(DbContract.TABLE_TRANSACTION));
-
-                List<Saving> inserted = savingRepository.importAll(savings, transactions);
-                rescheduleDeadlines.scheduleUpcoming(inserted);
-                return true;
-            } catch (Exception e) {
-                Log.e(TAG_IMPORT, "Import failed", e);
-                return false;
+        private void onOperationChanged(@Nullable SettingsViewModel.Operation operation) {
+            if (operation == null) {
+                dismissProgressDialog();
+            } else {
+                showProgressDialog(operation == SettingsViewModel.Operation.EXPORTING
+                        ? R.string.progress_exporting
+                        : R.string.progress_importing);
             }
         }
 
-        private static List<Saving> parseSavings(JSONArray array) throws JSONException {
-            List<Saving> result = new ArrayList<>(array.length());
-            for (int i = 0; i < array.length(); i++) {
-                JSONObject obj = array.getJSONObject(i);
-                result.add(new Saving(
-                        obj.getString(DbContract.COLUMN_SAVING_ID),
-                        obj.getString(DbContract.COLUMN_SAVING_NAME),
-                        obj.getDouble(DbContract.COLUMN_SAVING_CURRENT_SAVING),
-                        obj.getDouble(DbContract.COLUMN_SAVING_GOAL),
-                        obj.optString(DbContract.COLUMN_SAVING_NOTES, ""),
-                        obj.getInt(DbContract.COLUMN_SAVING_IS_ARCHIVED) != 0,
-                        obj.getLong(DbContract.COLUMN_SAVING_DEADLINE)));
+        private void onOutcome(Event<SettingsViewModel.Outcome> event) {
+            SettingsViewModel.Outcome outcome = event.getContentIfNotHandled();
+            if (outcome == null) return;
+
+            switch (outcome) {
+                case PICK_EXPORT_FILE:
+                    launchExportPicker();
+                    break;
+                case NOTHING_TO_EXPORT:
+                    toast(R.string.toast_export_no_savings_found);
+                    break;
+                case EXPORT_SUCCEEDED:
+                    toast(R.string.toast_export_successful);
+                    break;
+                case EXPORT_FAILED:
+                    toast(R.string.toast_export_failed);
+                    break;
+                case IMPORT_SUCCEEDED:
+                    toast(R.string.toast_import_successful);
+                    break;
+                case IMPORT_SUCCEEDED_WITH_SKIPPED_HISTORY:
+                    toast(R.string.toast_import_skipped_history);
+                    break;
+                case IMPORT_UNSUPPORTED_VERSION:
+                    toast(R.string.toast_import_unsupported_version);
+                    break;
+                case IMPORT_FAILED:
+                    toast(R.string.toast_import_failed);
+                    break;
             }
-            return result;
         }
 
-        private static List<Transaction> parseTransactions(JSONArray array) throws JSONException {
-            List<Transaction> result = new ArrayList<>(array.length());
-            for (int i = 0; i < array.length(); i++) {
-                JSONObject obj = array.getJSONObject(i);
-                TransactionType type = TransactionType.fromValueOrNull(obj.getString(DbContract.COLUMN_TRANSACTION_TYPE));
-                if (type == null) {
-                    Log.w(TAG_IMPORT, "Skipping transaction with unknown type");
-                    continue;
-                }
-                result.add(new Transaction(
-                        Transaction.NEW_ID,
-                        obj.getString(DbContract.COLUMN_TRANSACTION_SAVING_ID),
-                        obj.getDouble(DbContract.COLUMN_TRANSACTION_AMOUNT),
-                        type,
-                        obj.getLong(DbContract.COLUMN_TRANSACTION_DATE)));
-            }
-            return result;
+        private void toast(@StringRes int message) {
+            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
         }
 
         private void showProgressDialog(@StringRes int messageRes) {
-            if (!isAdded()) return;
             dismissProgressDialog();
 
-            View view = LayoutInflater.from(requireContext())
-                    .inflate(R.layout.dialog_progress, null, false);
+            View view = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_progress, null, false);
             ((TextView) view.findViewById(R.id.progress_message)).setText(messageRes);
 
             progressDialog = new MaterialAlertDialogBuilder(requireContext())
@@ -404,15 +257,6 @@ public class SettingsActivity extends CentsationActivity {
                 }
                 progressDialog = null;
             }
-        }
-
-        private void postToUi(Runnable runnable) {
-            if (!isAdded()) return;
-            requireActivity().runOnUiThread(() -> {
-                if (isAdded()) {
-                    runnable.run();
-                }
-            });
         }
     }
 }

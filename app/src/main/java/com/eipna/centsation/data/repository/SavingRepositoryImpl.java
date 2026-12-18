@@ -1,5 +1,6 @@
 package com.eipna.centsation.data.repository;
 
+import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
 
 import androidx.annotation.NonNull;
@@ -108,14 +109,14 @@ public class SavingRepositoryImpl implements SavingRepository {
         try {
             for (Saving saving : savings) {
                 if (savingDao.exists(saving.getID())) continue;
-                if (savingDao.insert(saving)) {
-                    inserted.add(saving);
-                    insertedIds.add(saving.getID());
-                }
+                if (!savingDao.insert(saving)) throw new SQLException("Could not import saving " + saving.getID());
+                inserted.add(saving);
+                insertedIds.add(saving.getID());
             }
             for (Transaction transaction : transactions) {
-                if (insertedIds.contains(transaction.getSavingID())) {
-                    transactionDao.insert(transaction);
+                if (insertedIds.contains(transaction.getSavingID())
+                        && !transactionDao.insert(transaction)) {
+                    throw new SQLException("Could not import a transaction of saving " + transaction.getSavingID());
                 }
             }
             db.setTransactionSuccessful();

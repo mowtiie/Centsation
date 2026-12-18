@@ -187,6 +187,14 @@ public enum Currency {
         return false;
     }
 
+    /** The first currency with this code, or the Philippine peso for null or unrecognised input. */
+    public static Currency fromCode(String code) {
+        for (Currency currency : currencies) {
+            if (currency.CODE.equals(code)) return currency;
+        }
+        return PHILIPPINE_PESO;
+    }
+
     public static String getName(String code) {
         for (Currency currency : currencies) {
             if (currency.CODE.equals(code)) {

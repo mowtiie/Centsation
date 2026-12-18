@@ -47,6 +47,7 @@ public interface SavingRepository {
      * twice changes nothing.
      *
      * @return the savings that were actually inserted
+     * @throws android.database.SQLException if a row that should be inserted cannot be; nothing is stored then
      */
     @NonNull
     List<Saving> importAll(@NonNull List<Saving> savings, @NonNull List<Transaction> transactions);

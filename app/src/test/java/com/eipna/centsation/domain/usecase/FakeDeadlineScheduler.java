@@ -13,9 +13,11 @@ class FakeDeadlineScheduler implements DeadlineScheduler {
 
     final List<String> scheduled = new ArrayList<>();
     final List<String> cancelled = new ArrayList<>();
+    boolean failOnSchedule;
 
     @Override
     public void schedule(@NonNull Saving saving) {
+        if (failOnSchedule) throw new IllegalStateException("alarm service unavailable");
         scheduled.add(saving.getID());
     }
 

@@ -49,7 +49,7 @@ public class HistoryActivity extends CentsationActivity {
         viewModel = new ViewModelProvider(this).get(HistoryViewModel.class);
         viewModel.setSavingID(selectedSavingID);
 
-        transactionAdapter = new TransactionAdapter(this);
+        transactionAdapter = new TransactionAdapter(this, displaySettings);
         binding.recyclerView.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerView.setAdapter(transactionAdapter);
 

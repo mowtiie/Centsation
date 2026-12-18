@@ -10,4 +10,12 @@ public enum Contrast {
     Contrast(String value) {
         this.VALUE = value;
     }
+
+    /** Returns {@link #LOW} for null or unrecognised input. */
+    public static Contrast fromValue(String value) {
+        for (Contrast contrast : values()) {
+            if (contrast.VALUE.equals(value)) return contrast;
+        }
+        return LOW;
+    }
 }

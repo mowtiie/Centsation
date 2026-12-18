@@ -54,7 +54,7 @@ public class ArchiveActivity extends CentsationActivity implements SavingAdapter
 
         viewModel = new ViewModelProvider(this).get(ArchiveViewModel.class);
 
-        savingAdapter = new SavingAdapter(this, this);
+        savingAdapter = new SavingAdapter(this, this, displaySettings);
         binding.savingList.setLayoutManager(new LinearLayoutManager(this));
         binding.savingList.setAdapter(savingAdapter);
 

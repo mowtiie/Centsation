@@ -12,4 +12,12 @@ public enum DateFormat {
     DateFormat(String pattern) {
         this.PATTERN = pattern;
     }
+
+    /** Returns {@link #MM_DD_YYYY} for null or unrecognised input. */
+    public static DateFormat fromPattern(String pattern) {
+        for (DateFormat format : values()) {
+            if (format.PATTERN.equals(pattern)) return format;
+        }
+        return MM_DD_YYYY;
+    }
 }

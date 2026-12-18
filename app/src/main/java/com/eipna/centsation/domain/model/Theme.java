@@ -11,4 +11,12 @@ public enum Theme {
     Theme(String value) {
         this.VALUE = value;
     }
+
+    /** Returns {@link #SYSTEM} for null or unrecognised input. */
+    public static Theme fromValue(String value) {
+        for (Theme theme : values()) {
+            if (theme.VALUE.equals(value)) return theme;
+        }
+        return SYSTEM;
+    }
 }
