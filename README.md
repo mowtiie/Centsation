@@ -11,7 +11,7 @@ Centsation is the easy-to-use savings tracker that helps you reach your financia
 ## Features
 
 * **Free and Open Source:** Enjoy complete transparency and community-driven development.
-* **Private and Offline:** No account, no ads, no analytics. Your savings never leave your device unless you export them.
+* **Private and Offline:** No account, no ads, no analytics. Your savings stay on your device: they are not uploaded to cloud backup, and leave only if you export them.
 * **Modern Design:** Experience a beautiful and intuitive interface with Material 3 and dynamic color support.
 * **Enhanced Accessibility:** Customize the UI contrast (low, medium, or high) for optimal readability.
 * **Dark Mode:** Choose a light or dark theme, save battery with the battery-saver theme, or follow your system setting.
@@ -51,7 +51,7 @@ src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png"
 
 ## Privacy and Permissions
 
-Centsation has no internet permission and never sends your data anywhere. Crash reports are shared only if you choose to email or save them. The app asks for just two permissions:
+Centsation has no internet permission and never sends your data anywhere. Android's cloud backup includes only your settings, never your savings; use Export to keep a copy of those. Crash reports are shared only if you choose to email or save them. The app asks for just two permissions:
 
 * **Notifications:** to remind you when a deadline arrives.
 * **Run at startup:** to restore your deadline reminders after your phone restarts.

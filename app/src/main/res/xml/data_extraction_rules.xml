@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and newer. Savings are never uploaded to cloud backup, but move with a device transfer. -->
 <data-extraction-rules>
     <cloud-backup>
-        <include domain="database" path="." />
         <include domain="sharedpref" path="." />
     </cloud-backup>
     <device-transfer>
