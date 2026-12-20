@@ -37,7 +37,7 @@ public class TransactionDao {
     }
 
     public List<Transaction> getForSaving(String savingID) {
-        String query = "SELECT * FROM " + TABLE_TRANSACTION + " WHERE " + COLUMN_TRANSACTION_SAVING_ID + " = ? ORDER BY " + COLUMN_TRANSACTION_DATE + " DESC";
+        String query = "SELECT * FROM " + TABLE_TRANSACTION + " WHERE " + COLUMN_TRANSACTION_SAVING_ID + " = ? ORDER BY " + COLUMN_TRANSACTION_DATE + " DESC, " + COLUMN_TRANSACTION_ID + " DESC";
         try (Cursor cursor = db().rawQuery(query, new String[]{savingID})) {
             return readAll(cursor);
         }

@@ -194,4 +194,18 @@ public class SavingRepositoryInstrumentedTest {
         assertTrue(savings.applyTransaction("a", 0.8, TransactionType.WITHDRAW));
         assertEquals(0, savings.getSaving("a").getCurrentSaving(), 0.0);
     }
+
+    @Test
+    public void history_withEqualTimestamps_isNewestInsertedFirst() {
+        List<Transaction> incoming = Arrays.asList(
+                new Transaction(Transaction.NEW_ID, "a", 1, TransactionType.DEPOSIT, 5L),
+                new Transaction(Transaction.NEW_ID, "a", 2, TransactionType.DEPOSIT, 5L),
+                new Transaction(Transaction.NEW_ID, "a", 3, TransactionType.DEPOSIT, 5L));
+        savings.importAll(Collections.singletonList(saving("a", 0, 100)), incoming);
+
+        List<Transaction> history = transactions.getForSaving("a");
+
+        assertEquals(3, history.get(0).getAmount(), 0.0);
+        assertEquals(1, history.get(2).getAmount(), 0.0);
+    }
 }
