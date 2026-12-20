@@ -5,6 +5,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import com.eipna.centsation.di.IoExecutor;
+import com.eipna.centsation.domain.model.Money;
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.model.SortCriteria;
 import com.eipna.centsation.domain.model.TransactionType;
@@ -130,7 +131,7 @@ public class MainViewModel extends ViewModel {
 
     /** @return false right away if the (possibly stale) balance on screen cannot cover the amount */
     public boolean withdraw(Saving saving, double amount) {
-        if (saving.getCurrentSaving() - amount < 0) return false;
+        if (!Money.covers(saving.getCurrentSaving(), amount)) return false;
         runTransaction(saving, amount, TransactionType.WITHDRAW);
         return true;
     }

@@ -74,4 +74,13 @@ public class MakeTransactionTest {
         }
         assertEquals(sum, balance(), 0.0);
     }
+
+    @Test
+    public void withdrawingTheFullBalanceAfterDecimalDeposits_works() {
+        makeTransaction.execute("a", 0.7, TransactionType.DEPOSIT);
+        makeTransaction.execute("a", 0.1, TransactionType.DEPOSIT);
+
+        assertTrue(makeTransaction.execute("a", 10.8, TransactionType.WITHDRAW));
+        assertEquals(0, balance(), 0.0);
+    }
 }

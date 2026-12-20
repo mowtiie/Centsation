@@ -182,4 +182,16 @@ public class SavingRepositoryInstrumentedTest {
 
         assertTrue(transactions.getAll().isEmpty());
     }
+
+    @Test
+    public void decimalDeposits_doNotBuildUpRoundingErrorAndFullBalanceCanBeWithdrawn() {
+        savings.create(saving("a", 0, 100));
+
+        savings.applyTransaction("a", 0.7, TransactionType.DEPOSIT);
+        savings.applyTransaction("a", 0.1, TransactionType.DEPOSIT);
+
+        assertEquals(0.8, savings.getSaving("a").getCurrentSaving(), 0.0);
+        assertTrue(savings.applyTransaction("a", 0.8, TransactionType.WITHDRAW));
+        assertEquals(0, savings.getSaving("a").getCurrentSaving(), 0.0);
+    }
 }

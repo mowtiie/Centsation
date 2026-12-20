@@ -71,13 +71,13 @@ public final class Saving {
     }
 
     public boolean isGoalReached() {
-        return currentSaving >= goal;
+        return Money.toCents(currentSaving) >= Money.toCents(goal);
     }
 
     /** Whole percent of the goal saved, 0 when the goal is not positive. May exceed 100. */
     public int getProgressPercent() {
-        if (goal <= 0) return 0;
-        return (int) ((currentSaving / goal) * 100);
+        if (Money.toCents(goal) <= 0) return 0;
+        return (int) (Money.toCents(currentSaving) * 100 / Money.toCents(goal));
     }
 
     public Saving withArchived(boolean archived) {

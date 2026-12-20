@@ -64,8 +64,9 @@ public class FakeSavingRepository implements SavingRepository {
         Saving existing = stored.get(savingID);
         if (existing == null || amount <= 0 || Double.isNaN(amount) || Double.isInfinite(amount)) return false;
         double delta = type == TransactionType.DEPOSIT ? amount : type == TransactionType.WITHDRAW ? -amount : 0;
-        if (delta == 0 || existing.getCurrentSaving() + delta < 0) return false;
-        stored.put(savingID, existing.withCurrentSaving(existing.getCurrentSaving() + delta));
+        double result = Math.round((existing.getCurrentSaving() + delta) * 100) / 100.0;
+        if (delta == 0 || result < 0) return false;
+        stored.put(savingID, existing.withCurrentSaving(result));
         transactions.add(new Transaction(Transaction.NEW_ID, savingID, amount, type, 0));
         return true;
     }
