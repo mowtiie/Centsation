@@ -52,9 +52,10 @@ public class SavingFormViewModel extends ViewModel {
     private final MutableLiveData<Event<Outcome>> outcomes = new MutableLiveData<>();
 
     private boolean started;
-    private boolean saving;
-    private boolean loading;
-    private boolean deadlineChosen;
+    // Written on the IO thread and read on the main thread, so they must be volatile.
+    private volatile boolean saving;
+    private volatile boolean loading;
+    private volatile boolean deadlineChosen;
     @Nullable
     private String savingID;
 
