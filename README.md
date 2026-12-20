@@ -58,7 +58,7 @@ Centsation has no internet permission and never sends your data anywhere. Androi
 
 ## Building from Source
 
-You need JDK 17 or newer, up to 21 (the project builds with JDK 21; Gradle 8.13 fails on JDK 25), and the Android SDK with platform 36.
+You need JDK 17 or newer (21 and 25 are verified) and the Android SDK with platform 36.
 
 The build reads a `keystore.properties` file in the project root, and **every Gradle command fails without it**, even for debug builds. The file is listed in `.gitignore`. Create it with a keystore of your own:
 
