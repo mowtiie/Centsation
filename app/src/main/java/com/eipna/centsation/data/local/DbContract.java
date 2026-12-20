@@ -7,7 +7,7 @@ public final class DbContract {
     }
 
     public static final String DATABASE_NAME = "centsation.db";
-    public static final int DATABASE_VERSION = 1;
+    public static final int DATABASE_VERSION = 2;
 
     public static final String TABLE_SAVING = "savings";
     public static final String COLUMN_SAVING_ID = "id";
@@ -24,4 +24,5 @@ public final class DbContract {
     public static final String COLUMN_TRANSACTION_AMOUNT = "amount";
     public static final String COLUMN_TRANSACTION_TYPE = "type";
     public static final String COLUMN_TRANSACTION_DATE = "date";
+    public static final String INDEX_TRANSACTION_SAVING_DATE = "idx_transactions_saving_date";
 }

@@ -39,6 +39,14 @@ public class CentsationDatabase extends SQLiteOpenHelper {
                 COLUMN_TRANSACTION_TYPE + " TEXT NOT NULL, " +
                 COLUMN_TRANSACTION_DATE + " INTEGER NOT NULL, " +
                 "FOREIGN KEY (" + COLUMN_TRANSACTION_SAVING_ID + ") REFERENCES " + TABLE_SAVING + "(" + COLUMN_SAVING_ID + ") ON DELETE CASCADE);");
+
+        createTransactionIndex(db);
+    }
+
+    /** Serves the history query and the cascade delete, which both look rows up by saving. */
+    private static void createTransactionIndex(SQLiteDatabase db) {
+        db.execSQL("CREATE INDEX IF NOT EXISTS " + INDEX_TRANSACTION_SAVING_DATE + " ON " + TABLE_TRANSACTION +
+                "(" + COLUMN_TRANSACTION_SAVING_ID + ", " + COLUMN_TRANSACTION_DATE + ");");
     }
 
     @Override
@@ -53,6 +61,8 @@ public class CentsationDatabase extends SQLiteOpenHelper {
      */
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Version 1 is the first schema; nothing to migrate yet.
+        if (oldVersion < 2) {
+            createTransactionIndex(db);
+        }
     }
 }
