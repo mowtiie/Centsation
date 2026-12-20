@@ -7,7 +7,24 @@ import java.util.TimeZone;
 
 public final class DeadlineDates {
 
+    /** The hour of day, in the device's time zone, at which a deadline reminder is shown. */
+    public static final int REMINDER_HOUR = 9;
+
     private DeadlineDates() {
+    }
+
+    /**
+     * When to remind the user about a deadline: {@link #REMINDER_HOUR}:00 on the deadline's day.
+     * Deadlines are stored as local midnight, which would wake the user at 00:00.
+     */
+    public static long reminderTime(long deadlineMillis, @NonNull TimeZone zone) {
+        Calendar day = Calendar.getInstance(zone);
+        day.setTimeInMillis(deadlineMillis);
+        day.set(Calendar.HOUR_OF_DAY, REMINDER_HOUR);
+        day.set(Calendar.MINUTE, 0);
+        day.set(Calendar.SECOND, 0);
+        day.set(Calendar.MILLISECOND, 0);
+        return day.getTimeInMillis();
     }
 
     /**

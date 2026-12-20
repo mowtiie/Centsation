@@ -73,4 +73,39 @@ public class DeadlineDatesTest {
 
         assertLocalMidnightOf(deadline, london, 2032, Calendar.FEBRUARY, 29);
     }
+
+    private static long localMidnight(TimeZone zone, int year, int month, int day) {
+        Calendar c = Calendar.getInstance(zone);
+        c.clear();
+        c.set(year, month, day, 0, 0, 0);
+        return c.getTimeInMillis();
+    }
+
+    @Test
+    public void reminderTime_isNineInTheMorningOfTheDeadlineDay() {
+        for (String id : new String[]{"America/New_York", "Pacific/Honolulu", "Pacific/Auckland", "Asia/Manila", "UTC"}) {
+            TimeZone zone = TimeZone.getTimeZone(id);
+
+            long reminder = DeadlineDates.reminderTime(localMidnight(zone, 2030, Calendar.JUNE, 15), zone);
+
+            Calendar local = Calendar.getInstance(zone);
+            local.setTimeInMillis(reminder);
+            assertEquals(id, 15, local.get(Calendar.DAY_OF_MONTH));
+            assertEquals(id, 9, local.get(Calendar.HOUR_OF_DAY));
+            assertEquals(id, 0, local.get(Calendar.MINUTE));
+            assertEquals(id, 0, local.get(Calendar.MILLISECOND));
+        }
+    }
+
+    @Test
+    public void reminderTime_isStillNineOnADaylightSavingChangeDay() {
+        TimeZone newYork = TimeZone.getTimeZone("America/New_York");
+
+        long reminder = DeadlineDates.reminderTime(localMidnight(newYork, 2030, Calendar.MARCH, 10), newYork);
+
+        Calendar local = Calendar.getInstance(newYork);
+        local.setTimeInMillis(reminder);
+        assertEquals(10, local.get(Calendar.DAY_OF_MONTH));
+        assertEquals(9, local.get(Calendar.HOUR_OF_DAY));
+    }
 }

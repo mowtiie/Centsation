@@ -25,9 +25,9 @@ public class ImportBackupTest {
     @Test
     public void schedulesOnlyImportedActiveSavingsWithFutureDeadlines() throws Exception {
         backups.nextImport = new ImportResult(Arrays.asList(
-                saving("future", false, FixedTimeSource.NOW + 5),
-                saving("past", false, FixedTimeSource.NOW - 5),
-                saving("archived", true, FixedTimeSource.NOW + 5),
+                saving("future", false, FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 5),
+                saving("past", false, FixedTimeSource.NOW - 2 * FixedTimeSource.DAY - 5),
+                saving("archived", true, FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 5),
                 saving("none", false, Saving.NO_DEADLINE)), 2);
 
         ImportResult result = importBackup.execute(null);
@@ -39,7 +39,7 @@ public class ImportBackupTest {
 
     @Test
     public void aReminderThatCannotBeSet_doesNotFailTheImport() throws Exception {
-        backups.nextImport = new ImportResult(Arrays.asList(saving("future", false, FixedTimeSource.NOW + 5)), 0);
+        backups.nextImport = new ImportResult(Arrays.asList(saving("future", false, FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 5)), 0);
         scheduler.failOnSchedule = true;
 
         ImportResult result = importBackup.execute(null);

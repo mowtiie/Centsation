@@ -19,10 +19,10 @@ public class RescheduleDeadlinesTest {
 
     @Test
     public void execute_schedulesOnlyActiveSavingsWithFutureDeadlines() {
-        repo.create(saving("future", false, FixedTimeSource.NOW + 1));
-        repo.create(saving("past", false, FixedTimeSource.NOW - 1));
+        repo.create(saving("future", false, FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 1));
+        repo.create(saving("past", false, FixedTimeSource.NOW - 2 * FixedTimeSource.DAY - 1));
         repo.create(saving("none", false, Saving.NO_DEADLINE));
-        repo.create(saving("archived", true, FixedTimeSource.NOW + 1));
+        repo.create(saving("archived", true, FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 1));
 
         reschedule.execute();
 
@@ -32,8 +32,8 @@ public class RescheduleDeadlinesTest {
     @Test
     public void scheduleUpcoming_appliesTheSameRulesToAGivenList() {
         reschedule.scheduleUpcoming(Arrays.asList(
-                saving("future", false, FixedTimeSource.NOW + 1),
-                saving("archived", true, FixedTimeSource.NOW + 1)));
+                saving("future", false, FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 1),
+                saving("archived", true, FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 1)));
 
         assertEquals(Arrays.asList("future"), scheduler.scheduled);
     }

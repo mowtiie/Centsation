@@ -98,18 +98,18 @@ public class SavingFormViewModelTest {
     @Test
     public void create_withFutureDeadline_storesAndSchedulesIt() {
         viewModel.start(null);
-        viewModel.setDeadline(FixedTimeSource.NOW + 1000);
+        viewModel.setDeadline(FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 1000);
 
         viewModel.save("Trip", "0", "100", "");
 
-        assertEquals(FixedTimeSource.NOW + 1000, repo.stored.values().iterator().next().getDeadline());
+        assertEquals(FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 1000, repo.stored.values().iterator().next().getDeadline());
         assertEquals(1, scheduler.scheduled.size());
     }
 
     @Test
     public void create_afterClearingTheDeadline_storesNoDeadline() {
         viewModel.start(null);
-        viewModel.setDeadline(FixedTimeSource.NOW + 1000);
+        viewModel.setDeadline(FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 1000);
         viewModel.setDeadline(Saving.NO_DEADLINE);
 
         viewModel.save("Trip", "0", "100", "");
@@ -155,14 +155,14 @@ public class SavingFormViewModelTest {
     @Test
     public void edit_loadsTheSavingOnceAndExposesItsDeadline() {
         storeSaving();
-        repo.update(repo.getSaving("a").withEdits("Trip", 100, "old", FixedTimeSource.NOW + 5));
+        repo.update(repo.getSaving("a").withEdits("Trip", 100, "old", FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 5));
 
         viewModel.start("a");
 
         assertTrue(viewModel.isEditing());
         assertEquals("Trip", viewModel.getLoaded().getValue().getContentIfNotHandled().getName());
         assertNull(viewModel.getLoaded().getValue().getContentIfNotHandled());
-        assertEquals(FixedTimeSource.NOW + 5, (long) viewModel.getDeadline().getValue());
+        assertEquals(FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 5, (long) viewModel.getDeadline().getValue());
     }
 
     @Test
@@ -190,7 +190,7 @@ public class SavingFormViewModelTest {
     @Test
     public void edit_ofAnOverdueSaving_doesNotScheduleAnAlarm() {
         storeSaving();
-        repo.update(repo.getSaving("a").withEdits("Trip", 100, "old", FixedTimeSource.NOW - 5));
+        repo.update(repo.getSaving("a").withEdits("Trip", 100, "old", FixedTimeSource.NOW - 2 * FixedTimeSource.DAY - 5));
         viewModel.start("a");
 
         viewModel.save("Trip", null, "100", "old");
@@ -203,11 +203,11 @@ public class SavingFormViewModelTest {
         storeSaving();
         viewModel.start("a");
         viewModel.getLoaded().getValue().getContentIfNotHandled();
-        viewModel.setDeadline(FixedTimeSource.NOW + 9);
+        viewModel.setDeadline(FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 9);
 
         viewModel.start("a");
 
-        assertEquals(FixedTimeSource.NOW + 9, (long) viewModel.getDeadline().getValue());
+        assertEquals(FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 9, (long) viewModel.getDeadline().getValue());
         assertNull(viewModel.getLoaded().getValue().getContentIfNotHandled());
     }
 
@@ -233,15 +233,15 @@ public class SavingFormViewModelTest {
     @Test
     public void edit_aDeadlinePickedBeforeTheLoadFinishes_isNotOverwritten() {
         storeSaving();
-        repo.update(repo.getSaving("a").withEdits("Trip", 100, "old", FixedTimeSource.NOW + 5));
+        repo.update(repo.getSaving("a").withEdits("Trip", 100, "old", FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 5));
         QueuedExecutor executor = new QueuedExecutor();
         SavingFormViewModel queued = queuedViewModel(executor);
         queued.start("a");
 
-        queued.setDeadline(FixedTimeSource.NOW + 99);
+        queued.setDeadline(FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 99);
         executor.runAll();
 
-        assertEquals(FixedTimeSource.NOW + 99, (long) queued.getDeadline().getValue());
+        assertEquals(FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 99, (long) queued.getDeadline().getValue());
         assertEquals("Trip", queued.getLoaded().getValue().getContentIfNotHandled().getName());
     }
 

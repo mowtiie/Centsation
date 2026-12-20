@@ -19,7 +19,7 @@ Centsation is the easy-to-use savings tracker that helps you reach your financia
 * **Archived Savings:** Keep your active savings organized by archiving completed or paused goals.
 * **Data Management:** Easily export and import your data using JSON files. Importing a backup adds only what is missing, so importing the same file twice never creates duplicates.
 * **Transaction History:** Review a detailed log of your savings activities.
-* **Optional Deadlines:** Set and track progress towards your goals with optional deadlines, and get a reminder notification on the day, even after you restart your phone.
+* **Optional Deadlines:** Set and track progress towards your goals with optional deadlines, and get a reminder notification at 9:00 AM on the day, even after you restart your phone.
 * **Flexible Sorting:** Organize your savings by name, current amount, goal amount, or deadline, in ascending or descending order.
 * **Share Notes:** Send the notes of a saving to any app.
 * **Screen Privacy:** Block screenshots and screen recordings of the app.

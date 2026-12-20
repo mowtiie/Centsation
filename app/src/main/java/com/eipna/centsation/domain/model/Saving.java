@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import java.util.Objects;
+import java.util.TimeZone;
 
 /** A savings goal. Immutable: use the with* methods to derive a changed copy. */
 public final class Saving {
@@ -66,8 +67,14 @@ public final class Saving {
         return deadline != NO_DEADLINE;
     }
 
+    /** When the reminder for this saving's deadline should be shown (morning of the deadline day). */
+    public long getReminderTime() {
+        return DeadlineDates.reminderTime(deadline, TimeZone.getDefault());
+    }
+
+    /** True if there is a deadline whose reminder has not been shown yet. */
     public boolean hasUpcomingDeadline(long now) {
-        return hasDeadline() && deadline > now;
+        return hasDeadline() && getReminderTime() > now;
     }
 
     public boolean isGoalReached() {

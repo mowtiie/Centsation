@@ -38,14 +38,14 @@ public class UpdateSavingTest {
 
     @Test
     public void futureDeadline_isScheduled() {
-        updateSaving.execute("a", "Trip", 100, "", FixedTimeSource.NOW + 10);
+        updateSaving.execute("a", "Trip", 100, "", FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 10);
 
         assertEquals(1, scheduler.scheduled.size());
     }
 
     @Test
     public void pastDeadline_isNotScheduledSoEditingAnOverdueSavingStaysQuiet() {
-        updateSaving.execute("a", "Trip", 100, "", FixedTimeSource.NOW - 10);
+        updateSaving.execute("a", "Trip", 100, "", FixedTimeSource.NOW - 2 * FixedTimeSource.DAY - 10);
 
         assertTrue(scheduler.scheduled.isEmpty());
         assertEquals(1, scheduler.cancelled.size());
@@ -63,7 +63,7 @@ public class UpdateSavingTest {
     public void archivedSaving_isNeverScheduled() {
         repo.update(repo.getSaving("a").withArchived(true));
 
-        updateSaving.execute("a", "Trip", 100, "", FixedTimeSource.NOW + 10);
+        updateSaving.execute("a", "Trip", 100, "", FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 10);
 
         assertTrue(scheduler.scheduled.isEmpty());
     }

@@ -42,11 +42,34 @@ public class SavingTest {
         assertFalse(saving(99.99, 100, 0).isGoalReached());
     }
 
+    private static long localTime(java.util.TimeZone zone, int year, int month, int day, int hour, int minute) {
+        java.util.Calendar c = java.util.Calendar.getInstance(zone);
+        c.clear();
+        c.set(year, month, day, hour, minute, 0);
+        return c.getTimeInMillis();
+    }
+
     @Test
-    public void upcomingDeadline_requiresDeadlineAfterNow() {
-        assertFalse(saving(0, 1, Saving.NO_DEADLINE).hasUpcomingDeadline(1000));
-        assertFalse(saving(0, 1, 1000).hasUpcomingDeadline(1000));
-        assertTrue(saving(0, 1, 1001).hasUpcomingDeadline(1000));
+    public void upcomingDeadline_isTrueUntilTheMorningReminderOfTheDeadlineDay() {
+        java.util.TimeZone previous = java.util.TimeZone.getDefault();
+        java.util.TimeZone zone = java.util.TimeZone.getTimeZone("America/New_York");
+        try {
+            java.util.TimeZone.setDefault(zone);
+            Saving dueJune15 = saving(0, 1, localTime(zone, 2030, java.util.Calendar.JUNE, 15, 0, 0));
+
+            assertTrue(dueJune15.hasUpcomingDeadline(localTime(zone, 2030, java.util.Calendar.JUNE, 14, 12, 0)));
+            // Created or reloaded on the deadline day before 09:00: the reminder is still to come.
+            assertTrue(dueJune15.hasUpcomingDeadline(localTime(zone, 2030, java.util.Calendar.JUNE, 15, 8, 59)));
+            assertFalse(dueJune15.hasUpcomingDeadline(localTime(zone, 2030, java.util.Calendar.JUNE, 15, 9, 0)));
+            assertFalse(dueJune15.hasUpcomingDeadline(localTime(zone, 2030, java.util.Calendar.JUNE, 16, 0, 0)));
+        } finally {
+            java.util.TimeZone.setDefault(previous);
+        }
+    }
+
+    @Test
+    public void upcomingDeadline_isFalseWithoutADeadline() {
+        assertFalse(saving(0, 1, Saving.NO_DEADLINE).hasUpcomingDeadline(0));
     }
 
     @Test

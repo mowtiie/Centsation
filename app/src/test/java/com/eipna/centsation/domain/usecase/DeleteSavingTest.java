@@ -13,7 +13,7 @@ public class DeleteSavingTest {
     public void cancelsTheAlarmAndRemovesTheSavingWithItsHistory() {
         FakeSavingRepository repo = new FakeSavingRepository();
         FakeDeadlineScheduler scheduler = new FakeDeadlineScheduler();
-        Saving saving = new Saving("a", "Trip", 40, 100, "", false, FixedTimeSource.NOW + 10);
+        Saving saving = new Saving("a", "Trip", 40, 100, "", false, FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 10);
         repo.create(saving);
 
         new DeleteSaving(repo, scheduler).execute(saving);

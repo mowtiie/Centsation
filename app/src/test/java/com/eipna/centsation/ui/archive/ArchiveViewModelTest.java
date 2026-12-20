@@ -33,7 +33,7 @@ public class ArchiveViewModelTest {
                 new SetArchived(repo, scheduler, new FixedTimeSource()),
                 new DeleteSaving(repo, scheduler),
                 TestExecutors.DIRECT);
-        repo.create(new Saving("a", "Old", 10, 100, "", true, FixedTimeSource.NOW + 10));
+        repo.create(new Saving("a", "Old", 10, 100, "", true, FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 10));
         repo.create(new Saving("b", "Active", 10, 100, "", false, Saving.NO_DEADLINE));
     }
 

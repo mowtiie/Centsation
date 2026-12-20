@@ -39,7 +39,7 @@ public class AlarmManagerDeadlineScheduler implements DeadlineScheduler {
         intent.putExtra(EXTRA_SAVING_NAME, saving.getName());
         intent.putExtra(EXTRA_SAVING_DEADLINE, saving.getDeadline());
 
-        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, saving.getDeadline(), pendingIntent(saving, intent));
+        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, saving.getReminderTime(), pendingIntent(saving, intent));
     }
 
     @Override

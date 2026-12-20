@@ -19,7 +19,7 @@ public class SetArchivedTest {
 
     @Test
     public void archiving_cancelsTheAlarmAndKeepsTheBalance() {
-        store(FixedTimeSource.NOW + 10, false);
+        store(FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 10, false);
 
         assertTrue(setArchived.execute("a", true));
 
@@ -31,7 +31,7 @@ public class SetArchivedTest {
 
     @Test
     public void unarchiving_reschedulesAFutureDeadline() {
-        store(FixedTimeSource.NOW + 10, true);
+        store(FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 10, true);
 
         setArchived.execute("a", false);
 
@@ -41,7 +41,7 @@ public class SetArchivedTest {
 
     @Test
     public void unarchiving_doesNotScheduleAPastDeadline() {
-        store(FixedTimeSource.NOW - 10, true);
+        store(FixedTimeSource.NOW - 2 * FixedTimeSource.DAY - 10, true);
 
         setArchived.execute("a", false);
 

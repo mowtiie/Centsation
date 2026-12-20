@@ -26,14 +26,14 @@ public class CreateSavingTest {
 
     @Test
     public void futureDeadline_isScheduled() {
-        createSaving.execute("Trip", 0, 100, "", FixedTimeSource.NOW + 1);
+        createSaving.execute("Trip", 0, 100, "", FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 1);
 
         assertEquals(1, scheduler.scheduled.size());
     }
 
     @Test
     public void pastDeadline_isStoredButNeverScheduled() {
-        createSaving.execute("Trip", 0, 100, "", FixedTimeSource.NOW - 1);
+        createSaving.execute("Trip", 0, 100, "", FixedTimeSource.NOW - 2 * FixedTimeSource.DAY - 1);
 
         assertEquals(1, repo.stored.size());
         assertTrue(scheduler.scheduled.isEmpty());
