@@ -11,6 +11,8 @@ import java.text.NumberFormat;
 public class MoneyFormatter {
 
     private final DisplaySettings settings;
+    // Not thread-safe; formatters are created per screen and used on the main thread only.
+    private final NumberFormat numberFormat = NumberFormat.getInstance();
 
     @Inject
     public MoneyFormatter(DisplaySettings settings) {
@@ -29,6 +31,6 @@ public class MoneyFormatter {
     /** For example "$1,234.5": the symbol followed by the amount in the device's number format. */
     @NonNull
     public String format(double amount) {
-        return getSymbol() + NumberFormat.getInstance().format(amount);
+        return getSymbol() + numberFormat.format(amount);
     }
 }

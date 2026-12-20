@@ -1,5 +1,11 @@
 package com.eipna.centsation.domain.model;
 
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
 public enum Currency {
     AFGHANI("Afghan Afghani", "AFN", "؋"),
     LEK("Albanian Lek", "ALL", "L"),
@@ -162,44 +168,33 @@ public enum Currency {
         this.SYMBOL = symbol;
     }
 
-    public static boolean isRTLCurrency(String code) {
-        String[] rtlCurrencies = {
-                "ILS", "SAR", "AED", "EGP", "IRR", "IQD","JOD",
-                "KWD", "LBP", "OMR", "QAR", "SYP", "YER", "PKR"
-        };
+    private static final Map<String, Currency> BY_CODE = new HashMap<>();
+    private static final Set<String> RTL_CODES = new HashSet<>(Arrays.asList(
+            "ILS", "SAR", "AED", "EGP", "IRR", "IQD", "JOD",
+            "KWD", "LBP", "OMR", "QAR", "SYP", "YER", "PKR"));
 
-        for (String rtlCurrency : rtlCurrencies) {
-            if (rtlCurrency.equals(code)) {
-                return true;
-            }
-        }
-        return false;
+    static {
+        for (Currency currency : currencies) BY_CODE.putIfAbsent(currency.CODE, currency);
     }
 
-    /** The first currency with this code, or the Philippine peso for null or unrecognised input. */
+    public static boolean isRTLCurrency(String code) {
+        return RTL_CODES.contains(code);
+    }
+
+    /** The currency with this code, or the Philippine peso for null or unrecognised input. */
     public static Currency fromCode(String code) {
-        for (Currency currency : currencies) {
-            if (currency.CODE.equals(code)) return currency;
-        }
-        return PHILIPPINE_PESO;
+        Currency found = BY_CODE.get(code);
+        return found != null ? found : PHILIPPINE_PESO;
     }
 
     public static String getName(String code) {
-        for (Currency currency : currencies) {
-            if (currency.CODE.equals(code)) {
-                return currency.NAME;
-            }
-        }
-        return null;
+        Currency found = BY_CODE.get(code);
+        return found == null ? null : found.NAME;
     }
 
     public static String getSymbol(String code) {
-        for (Currency currency : currencies) {
-            if (currency.CODE.equals(code)) {
-                return currency.SYMBOL;
-            }
-        }
-        return null;
+        Currency found = BY_CODE.get(code);
+        return found == null ? null : found.SYMBOL;
     }
 
     public static String[] getNames() {

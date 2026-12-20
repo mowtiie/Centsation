@@ -62,12 +62,7 @@ public class SavingAdapter extends ListAdapter<Saving, SavingAdapter.ViewHolder>
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View savingView = LayoutInflater.from(parent.getContext()).inflate(R.layout.recycler_saving, parent, false);
-        return new ViewHolder(savingView);
-    }
-
-    @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        holder.bind(getItem(position), moneyFormatter, dateFormatter);
+        ViewHolder holder = new ViewHolder(savingView);
 
         holder.itemView.setOnClickListener(view -> dispatchClick(holder));
         holder.delete.setOnClickListener(view -> dispatchOperation(holder, SavingOperation.DELETE));
@@ -76,6 +71,12 @@ public class SavingAdapter extends ListAdapter<Saving, SavingAdapter.ViewHolder>
         holder.archive.setOnClickListener(view -> dispatchOperation(holder, SavingOperation.ARCHIVE));
         holder.unarchive.setOnClickListener(view -> dispatchOperation(holder, SavingOperation.UNARCHIVE));
         holder.history.setOnClickListener(view -> dispatchOperation(holder, SavingOperation.HISTORY));
+        return holder;
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        holder.bind(getItem(position), moneyFormatter, dateFormatter);
     }
 
     private void dispatchClick(ViewHolder holder) {
@@ -98,6 +99,8 @@ public class SavingAdapter extends ListAdapter<Saving, SavingAdapter.ViewHolder>
 
         final LinearLayout description;
         final LinearProgressIndicator progress;
+
+        private String boundSavingID;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -155,7 +158,10 @@ public class SavingAdapter extends ListAdapter<Saving, SavingAdapter.ViewHolder>
             parent.setChecked(currentSaving.isGoalReached());
             saving.setText(money.format(currentSaving.getCurrentSaving()));
             goal.setText(money.format(currentSaving.getGoal()));
-            progress.setProgress(percentValue, true);
+            // Animate a change to the same saving (a deposit), but not a recycled row showing another one.
+            boolean sameSaving = Objects.equals(boundSavingID, currentSaving.getID());
+            progress.setProgress(percentValue, sameSaving);
+            boundSavingID = currentSaving.getID();
         }
     }
 }
