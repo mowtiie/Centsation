@@ -60,7 +60,7 @@ Centsation has no internet permission and never sends your data anywhere. Androi
 
 You need JDK 17 or newer (21 and 25 are verified) and the Android SDK with platform 36.
 
-The build reads a `keystore.properties` file in the project root, and **every Gradle command fails without it**, even for debug builds. The file is listed in `.gitignore`. Create it with a keystore of your own:
+Debug builds and the tests need nothing else. A **signed release build** needs a `keystore.properties` file in the project root (it is listed in `.gitignore` and must never be committed); without it, release builds stop with a message that says what is missing. Create it with a keystore of your own:
 
 ```
 keytool -genkeypair -v -keystore dev.jks -alias dev -keyalg RSA -keysize 4096 -validity 10000

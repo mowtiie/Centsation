@@ -1,4 +1,3 @@
-import java.io.FileInputStream
 import java.util.Properties
 
 plugins {
@@ -6,13 +5,26 @@ plugins {
     id("com.google.dagger.hilt.android")
 }
 
+// Release signing comes from keystore.properties (git-ignored, never committed). Debug builds and
+// tests work without it; building a release without valid credentials fails with a clear message.
 val keystorePropertiesFile: File = rootProject.file("keystore.properties")
 val keystoreProperties = Properties()
-
 if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-} else {
-    println("WARNING: keystore.properties file not found in the root directory.")
+    keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
+}
+
+val missingSigningKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    .filter { keystoreProperties.getProperty(it).isNullOrBlank() }
+val signingStoreFile: File? = keystoreProperties.getProperty("storeFile")
+    ?.takeIf { it.isNotBlank() }
+    ?.let { file(it) }
+
+// Describes what is wrong without ever including a value from the file.
+val releaseSigningProblem: String? = when {
+    !keystorePropertiesFile.exists() -> "keystore.properties was not found in the project root."
+    missingSigningKeys.isNotEmpty() -> "keystore.properties is missing: ${missingSigningKeys.joinToString()}."
+    signingStoreFile?.exists() != true -> "The file named by storeFile in keystore.properties does not exist."
+    else -> null
 }
 
 android {
@@ -37,11 +49,13 @@ android {
         manifestPlaceholders["appRoundIcon"] = "@mipmap/ic_launcher_round"
     }
     signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String
-            keyPassword = keystoreProperties["keyPassword"] as String
-            storeFile = file(keystoreProperties["storeFile"] as String)
-            storePassword = keystoreProperties["storePassword"] as String
+        if (releaseSigningProblem == null) {
+            create("release") {
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = signingStoreFile
+                storePassword = keystoreProperties.getProperty("storePassword")
+            }
         }
     }
 
@@ -49,7 +63,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -92,4 +106,18 @@ dependencies {
     testImplementation("androidx.arch.core:core-testing:2.2.0")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
+}
+
+// Without this, a release build with no signing config would quietly produce an unsigned APK.
+val requireReleaseSigning by tasks.registering {
+    val problem = releaseSigningProblem
+    doLast {
+        if (problem != null) {
+            throw GradleException("Cannot build a signed release. $problem See \"Building from Source\" in README.md.")
+        }
+    }
+}
+
+tasks.matching { it.name == "packageRelease" || it.name == "packageReleaseBundle" }.configureEach {
+    dependsOn(requireReleaseSigning)
 }
