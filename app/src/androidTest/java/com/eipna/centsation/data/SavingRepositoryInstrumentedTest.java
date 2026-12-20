@@ -208,4 +208,13 @@ public class SavingRepositoryInstrumentedTest {
         assertEquals(3, history.get(0).getAmount(), 0.0);
         assertEquals(1, history.get(2).getAmount(), 0.0);
     }
+
+    @Test
+    public void hasSavings_isFalseWhenEmptyAndTrueOnceAnythingIsStored() {
+        assertFalse(savings.hasSavings());
+
+        savings.create(saving("a", 0, 100));
+
+        assertTrue(savings.hasSavings());
+    }
 }

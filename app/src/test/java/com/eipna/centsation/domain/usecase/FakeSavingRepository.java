@@ -60,6 +60,11 @@ public class FakeSavingRepository implements SavingRepository {
     }
 
     @Override
+    public boolean hasSavings() {
+        return !stored.isEmpty();
+    }
+
+    @Override
     public boolean applyTransaction(@NonNull String savingID, double amount, @NonNull TransactionType type) {
         Saving existing = stored.get(savingID);
         if (existing == null || amount <= 0 || Double.isNaN(amount) || Double.isInfinite(amount)) return false;

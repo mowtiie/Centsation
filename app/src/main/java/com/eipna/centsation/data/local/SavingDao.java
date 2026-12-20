@@ -62,6 +62,12 @@ public class SavingDao {
         }
     }
 
+    public boolean hasAny() {
+        try (Cursor cursor = db().rawQuery("SELECT 1 FROM " + TABLE_SAVING + " LIMIT 1", null)) {
+            return cursor.moveToFirst();
+        }
+    }
+
     @Nullable
     public Saving get(String savingID) {
         try (Cursor cursor = db().rawQuery("SELECT * FROM " + TABLE_SAVING + " WHERE " + COLUMN_SAVING_ID + " = ?", new String[]{savingID})) {

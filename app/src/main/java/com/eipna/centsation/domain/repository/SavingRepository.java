@@ -32,6 +32,9 @@ public interface SavingRepository {
     @NonNull
     List<Saving> getAllSavings();
 
+    /** True if at least one saving exists, archived or not. Cheaper than loading them all. */
+    boolean hasSavings();
+
     /**
      * Records a deposit or withdrawal and changes the balance in one atomic step.
      *

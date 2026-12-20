@@ -21,7 +21,7 @@ public class ExportBackup {
 
     /** False when there is nothing to back up, so the app can say so instead of writing an empty file. */
     public boolean canExport() {
-        return !savings.getAllSavings().isEmpty();
+        return savings.hasSavings();
     }
 
     public void execute(@NonNull Uri destination) throws IOException {

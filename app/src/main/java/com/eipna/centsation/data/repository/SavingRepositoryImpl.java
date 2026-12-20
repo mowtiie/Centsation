@@ -76,6 +76,11 @@ public class SavingRepositoryImpl implements SavingRepository {
     }
 
     @Override
+    public boolean hasSavings() {
+        return savingDao.hasAny();
+    }
+
+    @Override
     public boolean applyTransaction(@NonNull String savingID, double amount, @NonNull TransactionType type) {
         if (Double.isNaN(amount) || Double.isInfinite(amount) || amount <= 0) return false;
         double delta;
