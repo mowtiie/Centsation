@@ -33,6 +33,7 @@ public class TransactionDao {
         values.put(COLUMN_TRANSACTION_AMOUNT, transaction.getAmount());
         values.put(COLUMN_TRANSACTION_TYPE, transaction.getType().getValue());
         values.put(COLUMN_TRANSACTION_DATE, transaction.getDate());
+        values.put(COLUMN_TRANSACTION_NOTE, transaction.getNote());
         return db().insert(TABLE_TRANSACTION, null, values) != -1;
     }
 

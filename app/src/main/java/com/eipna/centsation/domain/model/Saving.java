@@ -25,9 +25,16 @@ public final class Saving {
     private final String notes;
     private final boolean archived;
     private final long deadline;
+    @Nullable
+    private final String currencyCode;
 
     public Saving(@NonNull String id, @Nullable String name, double currentSaving, double goal,
                   @Nullable String notes, boolean archived, long deadline) {
+        this(id, name, currentSaving, goal, notes, archived, deadline, null);
+    }
+
+    public Saving(@NonNull String id, @Nullable String name, double currentSaving, double goal,
+                  @Nullable String notes, boolean archived, long deadline, @Nullable String currencyCode) {
         this.id = Objects.requireNonNull(id, "id");
         this.name = name == null ? "" : name;
         this.currentSaving = currentSaving;
@@ -35,6 +42,7 @@ public final class Saving {
         this.notes = notes == null ? "" : notes;
         this.archived = archived;
         this.deadline = deadline;
+        this.currencyCode = currencyCode;
     }
 
     @NonNull
@@ -67,6 +75,12 @@ public final class Saving {
 
     public long getDeadline() {
         return deadline;
+    }
+
+    /** The saving's own currency, or null to follow the one chosen in settings. */
+    @Nullable
+    public String getCurrencyCode() {
+        return currencyCode;
     }
 
     public boolean hasDeadline() {
@@ -104,16 +118,20 @@ public final class Saving {
     }
 
     public Saving withArchived(boolean archived) {
-        return new Saving(id, name, currentSaving, goal, notes, archived, deadline);
+        return new Saving(id, name, currentSaving, goal, notes, archived, deadline, currencyCode);
     }
 
     public Saving withCurrentSaving(double currentSaving) {
-        return new Saving(id, name, currentSaving, goal, notes, archived, deadline);
+        return new Saving(id, name, currentSaving, goal, notes, archived, deadline, currencyCode);
+    }
+
+    public Saving withCurrency(@Nullable String currencyCode) {
+        return new Saving(id, name, currentSaving, goal, notes, archived, deadline, currencyCode);
     }
 
     /** Applies the user-editable fields; the balance and archive state are kept. */
     public Saving withEdits(@NonNull String name, double goal, @Nullable String notes, long deadline) {
-        return new Saving(id, name, currentSaving, goal, notes, archived, deadline);
+        return new Saving(id, name, currentSaving, goal, notes, archived, deadline, currencyCode);
     }
 
     @Override
@@ -127,11 +145,12 @@ public final class Saving {
                 && deadline == other.deadline
                 && Objects.equals(id, other.id)
                 && name.equals(other.name)
-                && notes.equals(other.notes);
+                && notes.equals(other.notes)
+                && Objects.equals(currencyCode, other.currencyCode);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, currentSaving, goal, notes, archived, deadline);
+        return Objects.hash(id, name, currentSaving, goal, notes, archived, deadline, currencyCode);
     }
 }

@@ -187,6 +187,11 @@ public enum Currency {
         return SUFFIX_CODES.contains(code);
     }
 
+    /** True if the code belongs to a currency the app offers. */
+    public static boolean isKnownCode(String code) {
+        return BY_CODE.containsKey(code);
+    }
+
     public static boolean isRTLCurrency(String code) {
         return RTL_CODES.contains(code);
     }

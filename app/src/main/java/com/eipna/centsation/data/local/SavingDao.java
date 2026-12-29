@@ -38,6 +38,7 @@ public class SavingDao {
         values.put(COLUMN_SAVING_NOTES, saving.getNotes());
         values.put(COLUMN_SAVING_IS_ARCHIVED, saving.isArchived() ? 1 : 0);
         values.put(COLUMN_SAVING_DEADLINE, saving.getDeadline());
+        values.put(COLUMN_SAVING_CURRENCY, saving.getCurrencyCode());
         return db().insert(TABLE_SAVING, null, values) != -1;
     }
 
@@ -49,6 +50,7 @@ public class SavingDao {
         values.put(COLUMN_SAVING_NOTES, saving.getNotes());
         values.put(COLUMN_SAVING_IS_ARCHIVED, saving.isArchived() ? 1 : 0);
         values.put(COLUMN_SAVING_DEADLINE, saving.getDeadline());
+        values.put(COLUMN_SAVING_CURRENCY, saving.getCurrencyCode());
         db().update(TABLE_SAVING, values, COLUMN_SAVING_ID + " = ?", new String[]{saving.getID()});
     }
 

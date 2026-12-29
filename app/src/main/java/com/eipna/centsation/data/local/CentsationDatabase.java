@@ -30,7 +30,8 @@ public class CentsationDatabase extends SQLiteOpenHelper {
                 COLUMN_SAVING_GOAL + " REAL NOT NULL, " +
                 COLUMN_SAVING_NOTES + " TEXT, " +
                 COLUMN_SAVING_IS_ARCHIVED + " INTEGER NOT NULL, " +
-                COLUMN_SAVING_DEADLINE + " INTEGER);");
+                COLUMN_SAVING_DEADLINE + " INTEGER, " +
+                COLUMN_SAVING_CURRENCY + " TEXT);");
 
         db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_TRANSACTION + "(" +
                 COLUMN_TRANSACTION_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
@@ -38,6 +39,7 @@ public class CentsationDatabase extends SQLiteOpenHelper {
                 COLUMN_TRANSACTION_AMOUNT + " REAL NOT NULL, " +
                 COLUMN_TRANSACTION_TYPE + " TEXT NOT NULL, " +
                 COLUMN_TRANSACTION_DATE + " INTEGER NOT NULL, " +
+                COLUMN_TRANSACTION_NOTE + " TEXT, " +
                 "FOREIGN KEY (" + COLUMN_TRANSACTION_SAVING_ID + ") REFERENCES " + TABLE_SAVING + "(" + COLUMN_SAVING_ID + ") ON DELETE CASCADE);");
 
         createTransactionIndex(db);
@@ -63,6 +65,10 @@ public class CentsationDatabase extends SQLiteOpenHelper {
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         if (oldVersion < 2) {
             createTransactionIndex(db);
+        }
+        if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE " + TABLE_SAVING + " ADD COLUMN " + COLUMN_SAVING_CURRENCY + " TEXT");
+            db.execSQL("ALTER TABLE " + TABLE_TRANSACTION + " ADD COLUMN " + COLUMN_TRANSACTION_NOTE + " TEXT");
         }
     }
 }

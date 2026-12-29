@@ -15,6 +15,7 @@ import java.util.Collections;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -28,10 +29,10 @@ public class BackupJsonSerializerTest {
             + "\"saving_id\":\"a\",\"amount\":10.5,\"type\":\"Created\",\"date\":1700000000000}]}";
 
     private static BackupData sample() {
-        Saving trip = new Saving("a", "Trip", 10.5, 100, "Beach", false, 1_800_000_000_000L);
+        Saving trip = new Saving("a", "Trip", 10.5, 100, "Beach", false, 1_800_000_000_000L, "EUR");
         Saving old = new Saving("b", "Old", 0, 50, "", true, Saving.NO_DEADLINE);
         Transaction created = new Transaction(Transaction.NEW_ID, "a", 10.5, TransactionType.CREATED, 1L);
-        Transaction withdraw = new Transaction(Transaction.NEW_ID, "a", 2, TransactionType.WITHDRAW, 2L);
+        Transaction withdraw = new Transaction(Transaction.NEW_ID, "a", 2, TransactionType.WITHDRAW, 2L, "Tickets");
         return new BackupData(Arrays.asList(trip, old), Arrays.asList(created, withdraw), 0);
     }
 
@@ -53,10 +54,10 @@ public class BackupJsonSerializerTest {
     }
 
     @Test
-    public void serialize_writesVersion2() throws Exception {
+    public void serialize_writesVersion3() throws Exception {
         JSONObject root = new JSONObject(serializer.serialize(sample()));
 
-        assertEquals(2, root.getInt("version"));
+        assertEquals(3, root.getInt("version"));
     }
 
     @Test
@@ -80,6 +81,10 @@ public class BackupJsonSerializerTest {
         assertEquals("Withdraw", withdraw.getString("type"));
         assertEquals(2L, withdraw.getLong("date"));
         assertTrue(withdraw.has("id"));
+        assertEquals("EUR", saving.getString("currency"));
+        assertEquals("Tickets", withdraw.getString("note"));
+        assertFalse(root.getJSONArray("savings").getJSONObject(1).has("currency"));
+        assertFalse(transactions.getJSONObject(0).has("note"));
     }
 
     @Test
@@ -102,6 +107,26 @@ public class BackupJsonSerializerTest {
     }
 
     @Test
+    public void parse_readsAVersion2File() throws Exception {
+        BackupData data = serializer.parse("{\"version\":2,\"savings\":[" + GOOD_SAVING + "],"
+                + "\"transactions\":[{\"saving_id\":\"a\",\"amount\":1,\"type\":\"Created\",\"date\":1}]}");
+
+        assertNull(data.getSavings().get(0).getCurrencyCode());
+        assertEquals("", data.getTransactions().get(0).getNote());
+    }
+
+    @Test
+    public void parse_unknownOrNullCurrency_followsTheAppSetting() throws Exception {
+        String savings = "[{\"id\":\"a\",\"name\":\"T\",\"current_saving\":1,\"goal\":2,\"is_archived\":0,\"currency\":\"XXX\"},"
+                + "{\"id\":\"b\",\"name\":\"T\",\"current_saving\":1,\"goal\":2,\"is_archived\":0,\"currency\":null}]";
+
+        BackupData data = serializer.parse(json(savings, "[]"));
+
+        assertNull(data.getSavings().get(0).getCurrencyCode());
+        assertNull(data.getSavings().get(1).getCurrencyCode());
+    }
+
+    @Test
     public void parse_emptyLists_areFine() throws Exception {
         BackupData data = serializer.parse(json("[]", "[]"));
 
@@ -112,10 +137,10 @@ public class BackupJsonSerializerTest {
     @Test
     public void parse_newerVersion_isRejectedWithItsNumber() {
         try {
-            serializer.parse("{\"version\":3,\"savings\":[],\"transactions\":[]}");
+            serializer.parse("{\"version\":4,\"savings\":[],\"transactions\":[]}");
             fail("expected UnsupportedBackupVersionException");
         } catch (UnsupportedBackupVersionException e) {
-            assertEquals(3, e.getVersion());
+            assertEquals(4, e.getVersion());
         } catch (BackupFormatException e) {
             fail("wrong exception type: " + e);
         }

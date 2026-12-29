@@ -7,7 +7,7 @@ public final class DbContract {
     }
 
     public static final String DATABASE_NAME = "centsation.db";
-    public static final int DATABASE_VERSION = 2;
+    public static final int DATABASE_VERSION = 3;
 
     public static final String TABLE_SAVING = "savings";
     public static final String COLUMN_SAVING_ID = "id";
@@ -17,6 +17,8 @@ public final class DbContract {
     public static final String COLUMN_SAVING_NOTES = "notes";
     public static final String COLUMN_SAVING_IS_ARCHIVED = "is_archived";
     public static final String COLUMN_SAVING_DEADLINE = "deadline";
+    /** Null when the saving follows the currency chosen in settings. */
+    public static final String COLUMN_SAVING_CURRENCY = "currency";
 
     public static final String TABLE_TRANSACTION = "transactions";
     public static final String COLUMN_TRANSACTION_ID = "id";
@@ -24,5 +26,6 @@ public final class DbContract {
     public static final String COLUMN_TRANSACTION_AMOUNT = "amount";
     public static final String COLUMN_TRANSACTION_TYPE = "type";
     public static final String COLUMN_TRANSACTION_DATE = "date";
+    public static final String COLUMN_TRANSACTION_NOTE = "note";
     public static final String INDEX_TRANSACTION_SAVING_DATE = "idx_transactions_saving_date";
 }

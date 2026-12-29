@@ -3,6 +3,7 @@ package com.eipna.centsation.data.backup;
 import androidx.annotation.NonNull;
 import com.eipna.centsation.domain.model.BackupData;
 import com.eipna.centsation.domain.model.BackupFormatException;
+import com.eipna.centsation.domain.model.Currency;
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.model.Transaction;
 import com.eipna.centsation.domain.model.TransactionType;
@@ -22,12 +23,13 @@ import static com.eipna.centsation.data.local.DbContract.*;
  * is fully unit-testable.
  *
  * <p>Format history: version 1 had no "version" key. Version 2 adds it and is otherwise
- * identical, so older app versions can still read a version 2 file. The keys are the table and
+ * identical. Version 3 adds the optional "currency" of a saving and "note" of a history entry;
+ * older app versions refuse it rather than silently dropping them. The keys are the table and
  * column names and must not change.
  */
 public class BackupJsonSerializer {
 
-    public static final int CURRENT_VERSION = 2;
+    public static final int CURRENT_VERSION = 3;
     public static final String KEY_VERSION = "version";
 
     @Inject
@@ -47,6 +49,7 @@ public class BackupJsonSerializer {
                 obj.put(COLUMN_SAVING_NOTES, saving.getNotes());
                 obj.put(COLUMN_SAVING_IS_ARCHIVED, saving.isArchived() ? 1 : 0);
                 obj.put(COLUMN_SAVING_DEADLINE, saving.getDeadline());
+                if (saving.getCurrencyCode() != null) obj.put(COLUMN_SAVING_CURRENCY, saving.getCurrencyCode());
                 savings.put(obj);
             }
 
@@ -58,6 +61,7 @@ public class BackupJsonSerializer {
                 obj.put(COLUMN_TRANSACTION_AMOUNT, transaction.getAmount());
                 obj.put(COLUMN_TRANSACTION_TYPE, transaction.getType().getValue());
                 obj.put(COLUMN_TRANSACTION_DATE, transaction.getDate());
+                if (!transaction.getNote().isEmpty()) obj.put(COLUMN_TRANSACTION_NOTE, transaction.getNote());
                 transactions.put(obj);
             }
 
@@ -131,7 +135,8 @@ public class BackupJsonSerializer {
                     goal,
                     obj.optString(COLUMN_SAVING_NOTES, ""),
                     obj.getInt(COLUMN_SAVING_IS_ARCHIVED) != 0,
-                    obj.optLong(COLUMN_SAVING_DEADLINE, Saving.NO_DEADLINE));
+                    obj.optLong(COLUMN_SAVING_DEADLINE, Saving.NO_DEADLINE),
+                    parseCurrency(obj));
         } catch (JSONException e) {
             throw new BackupFormatException("Saving " + index + " is unreadable", e);
         }
@@ -149,10 +154,17 @@ public class BackupJsonSerializer {
                     obj.getString(COLUMN_TRANSACTION_SAVING_ID),
                     amount,
                     type,
-                    obj.getLong(COLUMN_TRANSACTION_DATE));
+                    obj.getLong(COLUMN_TRANSACTION_DATE),
+                    obj.isNull(COLUMN_TRANSACTION_NOTE) ? "" : obj.optString(COLUMN_TRANSACTION_NOTE));
         } catch (JSONException e) {
             return null;
         }
+    }
+
+    /** A currency this version does not know falls back to the app's setting. */
+    private static String parseCurrency(JSONObject obj) {
+        String code = obj.optString(COLUMN_SAVING_CURRENCY, "");
+        return Currency.isKnownCode(code) ? code : null;
     }
 
     private static boolean isFinite(double value) {

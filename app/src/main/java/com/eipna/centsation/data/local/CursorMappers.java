@@ -22,7 +22,8 @@ final class CursorMappers {
                 cursor.getDouble(cursor.getColumnIndexOrThrow(COLUMN_SAVING_GOAL)),
                 cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SAVING_NOTES)),
                 cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_SAVING_IS_ARCHIVED)) != 0,
-                cursor.getLong(cursor.getColumnIndexOrThrow(COLUMN_SAVING_DEADLINE)));
+                cursor.getLong(cursor.getColumnIndexOrThrow(COLUMN_SAVING_DEADLINE)),
+                cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SAVING_CURRENCY)));
     }
 
     /** Returns null for a row whose type string is not one this app writes, so one bad row cannot break the list. */
@@ -35,6 +36,7 @@ final class CursorMappers {
                 cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_TRANSACTION_SAVING_ID)),
                 cursor.getDouble(cursor.getColumnIndexOrThrow(COLUMN_TRANSACTION_AMOUNT)),
                 type,
-                cursor.getLong(cursor.getColumnIndexOrThrow(COLUMN_TRANSACTION_DATE)));
+                cursor.getLong(cursor.getColumnIndexOrThrow(COLUMN_TRANSACTION_DATE)),
+                cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_TRANSACTION_NOTE)));
     }
 }

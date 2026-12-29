@@ -83,6 +83,37 @@ public class DatabaseUpgradeTest {
     }
 
     @Test
+    public void upgradeFromVersion1_addsTheCurrencyAndNoteColumns() {
+        createVersion1Database();
+
+        assertNewColumnsAreEmptyAfterUpgrade();
+    }
+
+    @Test
+    public void upgradeFromVersion2_addsTheCurrencyAndNoteColumns() {
+        createVersion1Database();
+        try (SQLiteDatabase db = context.openOrCreateDatabase(TEST_DB, Context.MODE_PRIVATE, null)) {
+            db.execSQL("CREATE INDEX " + DbContract.INDEX_TRANSACTION_SAVING_DATE + " ON transactions(saving_id, date)");
+            db.setVersion(2);
+        }
+
+        assertNewColumnsAreEmptyAfterUpgrade();
+    }
+
+    private void assertNewColumnsAreEmptyAfterUpgrade() {
+        CentsationDatabase helper = new CentsationDatabase(context, TEST_DB);
+        try {
+            SQLiteDatabase db = helper.getReadableDatabase();
+
+            assertEquals(DbContract.DATABASE_VERSION, db.getVersion());
+            assertEquals(1, count(db, "SELECT COUNT(*) FROM savings WHERE currency IS NULL AND current_saving = 12.5"));
+            assertEquals(1, count(db, "SELECT COUNT(*) FROM transactions WHERE note IS NULL AND amount = 12.5"));
+        } finally {
+            helper.close();
+        }
+    }
+
+    @Test
     public void freshDatabase_hasTheIndexToo() {
         CentsationDatabase helper = new CentsationDatabase(context, TEST_DB);
         try {
