@@ -7,6 +7,7 @@ import androidx.preference.PreferenceManager;
 import com.eipna.centsation.domain.model.Contrast;
 import com.eipna.centsation.domain.model.Currency;
 import com.eipna.centsation.domain.model.DateFormat;
+import com.eipna.centsation.domain.model.HistorySort;
 import com.eipna.centsation.domain.model.SortCriteria;
 import com.eipna.centsation.domain.model.Theme;
 import com.eipna.centsation.domain.repository.AppearanceSettings;
@@ -33,6 +34,8 @@ public class SharedPreferencesSettings implements AppearanceSettings, DisplaySet
     private static final String KEY_DEADLINE_FORMAT = "deadline_format";
     private static final String KEY_SORT_CRITERIA = "sort_criteria";
     private static final String KEY_SORT_ORDER = "sort_order";
+    private static final String KEY_HISTORY_SORT_CRITERIA = "history_sort_criteria";
+    private static final String KEY_HISTORY_SORT_ORDER = "history_sort_order";
 
     private final SharedPreferences preferences;
 
@@ -94,5 +97,26 @@ public class SharedPreferencesSettings implements AppearanceSettings, DisplaySet
     @Override
     public void setSortAscending(boolean ascending) {
         preferences.edit().putBoolean(KEY_SORT_ORDER, ascending).apply();
+    }
+
+    @NonNull
+    @Override
+    public HistorySort getHistorySort() {
+        return HistorySort.fromValue(preferences.getString(KEY_HISTORY_SORT_CRITERIA, null));
+    }
+
+    @Override
+    public void setHistorySort(@NonNull HistorySort sort) {
+        preferences.edit().putString(KEY_HISTORY_SORT_CRITERIA, sort.getValue()).apply();
+    }
+
+    @Override
+    public boolean isHistoryAscending() {
+        return preferences.getBoolean(KEY_HISTORY_SORT_ORDER, false);
+    }
+
+    @Override
+    public void setHistoryAscending(boolean ascending) {
+        preferences.edit().putBoolean(KEY_HISTORY_SORT_ORDER, ascending).apply();
     }
 }

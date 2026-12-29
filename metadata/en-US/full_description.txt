@@ -2,7 +2,7 @@ Centsation is the easy-to-use savings tracker that helps you reach your financia
 
 <ul>
 <li>Goals and deadlines are optional, with a reminder on the deadline day</li>
-<li>Deposits and withdrawals with a date and a note, and a history you can correct</li>
+<li>Deposits and withdrawals with a date and a note, and a history you can sort and correct</li>
 <li>One currency for the app, or a different one per saving (no conversion)</li>
 <li>Balances may go below zero, for example to track a credit account</li>
 <li>Archive, search, sort, and back up your savings to a file</li>

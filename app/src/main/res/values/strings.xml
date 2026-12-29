@@ -90,6 +90,8 @@
     <string name="menu_item_sort_current_saving">Saving</string>
     <string name="menu_item_sort_goal">Goal</string>
     <string name="menu_item_sort_deadline">Deadline</string>
+    <string name="menu_item_sort_date">Date</string>
+    <string name="menu_item_sort_amount">Amount</string>
     <string name="menu_item_sort_ascending">Ascending</string>
     <string name="menu_item_sort_descending">Descending</string>
 
