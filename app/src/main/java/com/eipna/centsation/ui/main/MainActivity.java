@@ -4,48 +4,38 @@ import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.WindowManager;
-import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.view.MenuCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import com.eipna.centsation.R;
 import com.eipna.centsation.data.platform.CrashReportStore;
 import com.eipna.centsation.databinding.ActivityMainBinding;
-import com.eipna.centsation.domain.model.AmountValidator;
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.model.SortCriteria;
+import com.eipna.centsation.domain.model.Transaction;
+import com.eipna.centsation.ui.transaction.TransactionDialogFragment;
 import com.eipna.centsation.ui.about.AboutActivity;
 import com.eipna.centsation.ui.archive.ArchiveActivity;
 import com.eipna.centsation.ui.common.CentsationActivity;
 import com.eipna.centsation.ui.common.CrashDialog;
-import com.eipna.centsation.ui.common.Event;
 import com.eipna.centsation.ui.common.SavingDialogs;
 import com.eipna.centsation.ui.common.ShareIntents;
-import com.eipna.centsation.ui.common.ValidationMessages;
 import com.eipna.centsation.ui.form.SavingFormActivity;
 import com.eipna.centsation.ui.history.HistoryActivity;
 import com.eipna.centsation.ui.saving.SavingAdapter;
 import com.eipna.centsation.ui.saving.SavingOperation;
 import com.eipna.centsation.ui.settings.SettingsActivity;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.radiobutton.MaterialRadioButton;
 import com.google.android.material.shape.MaterialShapeDrawable;
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.textfield.TextInputLayout;
 import dagger.hilt.android.AndroidEntryPoint;
 
 import javax.inject.Inject;
 import java.util.List;
-import java.util.Objects;
 
 @AndroidEntryPoint
 public class MainActivity extends CentsationActivity implements SavingAdapter.Listener {
@@ -81,7 +71,8 @@ public class MainActivity extends CentsationActivity implements SavingAdapter.Li
         binding.savingList.setAdapter(savingAdapter);
 
         viewModel.getSavings().observe(this, this::onSavingsChanged);
-        viewModel.getMessages().observe(this, this::onMessage);
+        getSupportFragmentManager().setFragmentResultListener(TransactionDialogFragment.RESULT_CHANGED, this,
+                (key, result) -> viewModel.loadSavings());
 
         binding.createSaving.setOnClickListener(v -> startActivity(SavingFormActivity.newIntent(this, null)));
 
@@ -108,13 +99,6 @@ public class MainActivity extends CentsationActivity implements SavingAdapter.Li
         boolean empty = updated.isEmpty();
         binding.emptyIndicator.setVisibility(empty ? View.VISIBLE : View.GONE);
         binding.savingList.setVisibility(empty ? View.GONE : View.VISIBLE);
-    }
-
-    private void onMessage(Event<MainViewModel.Message> event) {
-        MainViewModel.Message message = event.getContentIfNotHandled();
-        if (message == MainViewModel.Message.TRANSACTION_FAILED) {
-            Toast.makeText(this, R.string.toast_transaction_failed, Toast.LENGTH_SHORT).show();
-        }
     }
 
     @Override
@@ -200,7 +184,7 @@ public class MainActivity extends CentsationActivity implements SavingAdapter.Li
                 ShareIntents.shareText(this, selected.getNotes());
                 break;
             case TRANSACTION:
-                showTransactionDialog(selected);
+                TransactionDialogFragment.show(getSupportFragmentManager(), selected.getID(), Transaction.NEW_ID);
                 break;
             case ARCHIVE:
                 viewModel.archiveSaving(selected);
@@ -211,50 +195,5 @@ public class MainActivity extends CentsationActivity implements SavingAdapter.Li
             default:
                 break;
         }
-    }
-
-    private void showTransactionDialog(Saving selectedSaving) {
-        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_saving_transaction, null, false);
-
-        TextInputLayout amountLayout = dialogView.findViewById(R.id.field_saving_amount_layout);
-        TextInputEditText amountInput = dialogView.findViewById(R.id.field_saving_amount_text);
-        MaterialRadioButton depositOption = dialogView.findViewById(R.id.radio_button_deposit);
-        MaterialRadioButton withdrawOption = dialogView.findViewById(R.id.radio_button_withdraw);
-
-        moneyFormatter.applySymbol(amountLayout, selectedSaving.getCurrencyCode());
-
-        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.dialog_title_create_transaction)
-                .setView(dialogView)
-                .setNegativeButton(R.string.dialog_button_cancel, null)
-                .setPositiveButton(R.string.dialog_button_submit, null)
-                .create();
-
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
-        }
-
-        dialog.setOnShowListener(shown -> {
-            amountInput.requestFocus();
-
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-                String amountText = Objects.requireNonNull(amountInput.getText()).toString();
-
-                AmountValidator.Result checked = AmountValidator.validate(amountText, AmountValidator.Rule.POSITIVE);
-                if (!checked.isValid()) {
-                    amountLayout.setError(ValidationMessages.of(this, checked));
-                    return;
-                }
-                double amount = checked.getValue();
-
-                if (depositOption.isChecked()) {
-                    viewModel.deposit(selectedSaving, amount);
-                } else if (withdrawOption.isChecked()) {
-                    viewModel.withdraw(selectedSaving, amount);
-                }
-                dialog.dismiss();
-            });
-        });
-        dialog.show();
     }
 }

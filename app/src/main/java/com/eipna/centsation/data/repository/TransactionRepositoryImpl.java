@@ -1,6 +1,7 @@
 package com.eipna.centsation.data.repository;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import com.eipna.centsation.data.local.TransactionDao;
 import com.eipna.centsation.domain.model.Transaction;
 import com.eipna.centsation.domain.repository.TransactionRepository;
@@ -29,5 +30,11 @@ public class TransactionRepositoryImpl implements TransactionRepository {
     @Override
     public List<Transaction> getAll() {
         return transactionDao.getAll();
+    }
+
+    @Nullable
+    @Override
+    public Transaction get(int transactionID) {
+        return transactionDao.get(transactionID);
     }
 }

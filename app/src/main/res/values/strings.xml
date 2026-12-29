@@ -47,6 +47,8 @@
     <string name="field_saving_name">Name</string>
     <string name="field_saving_current_saving">Current Saving</string>
     <string name="field_transaction_amount">Amount</string>
+    <string name="field_transaction_date">Date</string>
+    <string name="field_transaction_note">Note</string>
     <string name="field_saving_goal">Goal</string>
     <string name="field_saving_currency">Currency</string>
     <string name="field_saving_currency_default">App default</string>
@@ -56,6 +58,10 @@
     <string name="dialog_title_crash">App has crashed</string>
     <string name="dialog_title_delete_saving">Delete saving?</string>
     <string name="dialog_title_create_transaction">Create transaction</string>
+    <string name="dialog_title_edit_transaction">Edit transaction</string>
+    <string name="dialog_title_delete_transaction">Delete transaction?</string>
+    <string name="dialog_message_delete_transaction">The balance will change to match. This action cannot be undone.</string>
+    <string name="transaction_date_picker_title">Select transaction date</string>
 
     <string name="dialog_message_crash">The app closed unexpectedly. You can help fix the issue by emailing the error report or saving it as a text file.</string>
     <string name="dialog_message_delete_saving">You are about to delete this saving, this action cannot be undone.</string>

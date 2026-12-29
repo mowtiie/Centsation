@@ -53,6 +53,11 @@ public final class Transaction {
         return date;
     }
 
+    /** The effect on the balance: positive for money in, negative for money out. */
+    public double getSignedAmount() {
+        return type.isCredit() ? amount : -amount;
+    }
+
     /** Never null; empty when the entry has no note. */
     @NonNull
     public String getNote() {

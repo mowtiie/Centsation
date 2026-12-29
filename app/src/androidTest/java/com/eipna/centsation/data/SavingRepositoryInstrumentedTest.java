@@ -95,7 +95,7 @@ public class SavingRepositoryInstrumentedTest {
     public void deposit_increasesBalanceAndRecordsTransaction() {
         savings.create(saving("a", 10, 100));
 
-        assertTrue(savings.applyTransaction("a", 5, TransactionType.DEPOSIT));
+        assertTrue(savings.applyTransaction("a", 5, TransactionType.DEPOSIT, 1, ""));
 
         assertEquals(15, savings.getSaving("a").getCurrentSaving(), 0.0);
         assertEquals(2, transactions.getForSaving("a").size());
@@ -105,7 +105,7 @@ public class SavingRepositoryInstrumentedTest {
     public void withdraw_beyondBalance_leavesItNegative() {
         savings.create(saving("a", 10, 100));
 
-        assertTrue(savings.applyTransaction("a", 10.01, TransactionType.WITHDRAW));
+        assertTrue(savings.applyTransaction("a", 10.01, TransactionType.WITHDRAW, 1, ""));
 
         assertEquals(-0.01, savings.getSaving("a").getCurrentSaving(), 0.0);
         assertEquals(2, transactions.getForSaving("a").size());
@@ -115,7 +115,7 @@ public class SavingRepositoryInstrumentedTest {
     public void withdraw_exactBalance_leavesZero() {
         savings.create(saving("a", 10, 100));
 
-        assertTrue(savings.applyTransaction("a", 10, TransactionType.WITHDRAW));
+        assertTrue(savings.applyTransaction("a", 10, TransactionType.WITHDRAW, 1, ""));
 
         assertEquals(0, savings.getSaving("a").getCurrentSaving(), 0.0);
     }
@@ -124,11 +124,11 @@ public class SavingRepositoryInstrumentedTest {
     public void invalidAmounts_areRejected() {
         savings.create(saving("a", 10, 100));
 
-        assertFalse(savings.applyTransaction("a", -5, TransactionType.DEPOSIT));
-        assertFalse(savings.applyTransaction("a", 0, TransactionType.DEPOSIT));
-        assertFalse(savings.applyTransaction("a", Double.NaN, TransactionType.DEPOSIT));
-        assertFalse(savings.applyTransaction("a", Double.POSITIVE_INFINITY, TransactionType.DEPOSIT));
-        assertFalse(savings.applyTransaction("a", 5, TransactionType.CREATED));
+        assertFalse(savings.applyTransaction("a", -5, TransactionType.DEPOSIT, 1, ""));
+        assertFalse(savings.applyTransaction("a", 0, TransactionType.DEPOSIT, 1, ""));
+        assertFalse(savings.applyTransaction("a", Double.NaN, TransactionType.DEPOSIT, 1, ""));
+        assertFalse(savings.applyTransaction("a", Double.POSITIVE_INFINITY, TransactionType.DEPOSIT, 1, ""));
+        assertFalse(savings.applyTransaction("a", 5, TransactionType.CREATED, 1, ""));
 
         assertEquals(10, savings.getSaving("a").getCurrentSaving(), 0.0);
         assertEquals(1, transactions.getForSaving("a").size());
@@ -136,14 +136,14 @@ public class SavingRepositoryInstrumentedTest {
 
     @Test
     public void transactionOnMissingSaving_isRejected() {
-        assertFalse(savings.applyTransaction("missing", 5, TransactionType.DEPOSIT));
+        assertFalse(savings.applyTransaction("missing", 5, TransactionType.DEPOSIT, 1, ""));
     }
 
     @Test
     public void update_doesNotOverwriteTheBalance() {
         savings.create(saving("a", 10, 100));
         Saving stale = savings.getSaving("a");
-        savings.applyTransaction("a", 5, TransactionType.DEPOSIT);
+        savings.applyTransaction("a", 5, TransactionType.DEPOSIT, 1, "");
 
         savings.update(stale.withArchived(true));
 
@@ -187,11 +187,11 @@ public class SavingRepositoryInstrumentedTest {
     public void decimalDeposits_doNotBuildUpRoundingErrorAndFullBalanceCanBeWithdrawn() {
         savings.create(saving("a", 0, 100));
 
-        savings.applyTransaction("a", 0.7, TransactionType.DEPOSIT);
-        savings.applyTransaction("a", 0.1, TransactionType.DEPOSIT);
+        savings.applyTransaction("a", 0.7, TransactionType.DEPOSIT, 1, "");
+        savings.applyTransaction("a", 0.1, TransactionType.DEPOSIT, 1, "");
 
         assertEquals(0.8, savings.getSaving("a").getCurrentSaving(), 0.0);
-        assertTrue(savings.applyTransaction("a", 0.8, TransactionType.WITHDRAW));
+        assertTrue(savings.applyTransaction("a", 0.8, TransactionType.WITHDRAW, 1, ""));
         assertEquals(0, savings.getSaving("a").getCurrentSaving(), 0.0);
     }
 
@@ -216,5 +216,32 @@ public class SavingRepositoryInstrumentedTest {
         savings.create(saving("a", 0, 100));
 
         assertTrue(savings.hasSavings());
+    }
+
+    @Test
+    public void editTransaction_changesTheEntryAndTheBalanceTogether() {
+        savings.create(saving("a", 10, 100));
+        savings.applyTransaction("a", 5, TransactionType.DEPOSIT, 1, "");
+        int id = transactions.getForSaving("a").get(1).getID();
+
+        assertTrue(savings.editTransaction(new Transaction(id, "a", 2, TransactionType.WITHDRAW, 3, "bus")));
+
+        assertEquals(8, savings.getSaving("a").getCurrentSaving(), 0.0);
+        assertEquals(new Transaction(id, "a", 2, TransactionType.WITHDRAW, 3, "bus"), transactions.get(id));
+        assertFalse(savings.editTransaction(new Transaction(id, "other", 1, TransactionType.DEPOSIT, 3, "")));
+        assertEquals(8, savings.getSaving("a").getCurrentSaving(), 0.0);
+    }
+
+    @Test
+    public void deleteTransaction_removesTheEntryAndItsAmount() {
+        savings.create(saving("a", 10, 100));
+        savings.applyTransaction("a", 5, TransactionType.DEPOSIT, 1, "");
+        int id = transactions.getForSaving("a").get(1).getID();
+
+        assertFalse(savings.deleteTransaction("other", id));
+        assertTrue(savings.deleteTransaction("a", id));
+
+        assertEquals(10, savings.getSaving("a").getCurrentSaving(), 0.0);
+        assertEquals(1, transactions.getForSaving("a").size());
     }
 }

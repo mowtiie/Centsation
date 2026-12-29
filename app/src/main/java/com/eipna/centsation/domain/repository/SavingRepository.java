@@ -41,7 +41,23 @@ public interface SavingRepository {
      * @return false if the saving is missing or the amount is not a positive finite number; nothing
      * is changed in that case. A withdrawal may take the balance below zero.
      */
-    boolean applyTransaction(@NonNull String savingID, double amount, @NonNull TransactionType type);
+    boolean applyTransaction(@NonNull String savingID, double amount, @NonNull TransactionType type,
+                             long date, @NonNull String note);
+
+    /**
+     * Replaces the history entry with the same ID and saving, and changes the balance by the
+     * difference, in one atomic step. The balance is never recomputed from the history.
+     *
+     * @return false if there is no such entry; nothing is changed then
+     */
+    boolean editTransaction(@NonNull Transaction edited);
+
+    /**
+     * Removes the history entry and takes its amount out of the balance, in one atomic step.
+     *
+     * @return false if there is no such entry; nothing is changed then
+     */
+    boolean deleteTransaction(@NonNull String savingID, int transactionID);
 
     /**
      * Inserts savings whose ID is not already stored, plus their transactions, in one atomic step.

@@ -1,6 +1,7 @@
 package com.eipna.centsation.domain.repository;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import com.eipna.centsation.domain.model.Transaction;
 
 import java.util.List;
@@ -14,4 +15,7 @@ public interface TransactionRepository {
 
     @NonNull
     List<Transaction> getAll();
+
+    @Nullable
+    Transaction get(int transactionID);
 }

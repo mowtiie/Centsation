@@ -81,7 +81,8 @@ public class SavingRepositoryImpl implements SavingRepository {
     }
 
     @Override
-    public boolean applyTransaction(@NonNull String savingID, double amount, @NonNull TransactionType type) {
+    public boolean applyTransaction(@NonNull String savingID, double amount, @NonNull TransactionType type,
+                                    long date, @NonNull String note) {
         if (Double.isNaN(amount) || Double.isInfinite(amount) || amount <= 0) return false;
         double delta;
         if (type == TransactionType.DEPOSIT) delta = amount;
@@ -92,7 +93,39 @@ public class SavingRepositoryImpl implements SavingRepository {
         db.beginTransaction();
         try {
             if (!savingDao.adjustBalance(savingID, delta)) return false;
-            if (!transactionDao.insert(newTransaction(savingID, amount, type))) return false;
+            if (!transactionDao.insert(new Transaction(Transaction.NEW_ID, savingID, amount, type, date, note))) return false;
+            db.setTransactionSuccessful();
+            return true;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    @Override
+    public boolean editTransaction(@NonNull Transaction edited) {
+        SQLiteDatabase db = database.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            Transaction stored = transactionDao.get(edited.getID());
+            if (stored == null || !stored.getSavingID().equals(edited.getSavingID())) return false;
+            if (!transactionDao.update(edited)) return false;
+            if (!savingDao.adjustBalance(edited.getSavingID(), edited.getSignedAmount() - stored.getSignedAmount())) return false;
+            db.setTransactionSuccessful();
+            return true;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    @Override
+    public boolean deleteTransaction(@NonNull String savingID, int transactionID) {
+        SQLiteDatabase db = database.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            Transaction stored = transactionDao.get(transactionID);
+            if (stored == null || !stored.getSavingID().equals(savingID)) return false;
+            if (!transactionDao.delete(transactionID)) return false;
+            if (!savingDao.adjustBalance(savingID, -stored.getSignedAmount())) return false;
             db.setTransactionSuccessful();
             return true;
         } finally {

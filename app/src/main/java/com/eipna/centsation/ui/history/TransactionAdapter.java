@@ -34,13 +34,19 @@ public class TransactionAdapter extends ListAdapter<Transaction, TransactionAdap
                 }
             };
 
+    public interface Listener {
+        void onClick(@NonNull Transaction transaction);
+    }
+
+    private final Listener listener;
     private final MoneyFormatter moneyFormatter;
     private final DateFormatter dateFormatter;
     @Nullable
     private String currencyCode;
 
-    public TransactionAdapter(MoneyFormatter moneyFormatter, DateFormatter dateFormatter) {
+    public TransactionAdapter(Listener listener, MoneyFormatter moneyFormatter, DateFormatter dateFormatter) {
         super(DIFF_CALLBACK);
+        this.listener = listener;
         this.moneyFormatter = moneyFormatter;
         this.dateFormatter = dateFormatter;
     }
@@ -56,7 +62,12 @@ public class TransactionAdapter extends ListAdapter<Transaction, TransactionAdap
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View transactionView = LayoutInflater.from(parent.getContext()).inflate(R.layout.recycler_transaction, parent, false);
-        return new ViewHolder(transactionView);
+        ViewHolder holder = new ViewHolder(transactionView);
+        transactionView.setOnClickListener(view -> {
+            int position = holder.getBindingAdapterPosition();
+            if (position != RecyclerView.NO_POSITION) listener.onClick(getItem(position));
+        });
+        return holder;
     }
 
     @Override
@@ -67,13 +78,14 @@ public class TransactionAdapter extends ListAdapter<Transaction, TransactionAdap
     public static class ViewHolder extends RecyclerView.ViewHolder {
 
         private final MaterialCardView parent;
-        private final MaterialTextView amount, date;
+        private final MaterialTextView amount, date, note;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             parent = itemView.findViewById(R.id.transaction_parent);
             amount = itemView.findViewById(R.id.transaction_amount);
             date = itemView.findViewById(R.id.transaction_date);
+            note = itemView.findViewById(R.id.transaction_note);
         }
 
         public void bind(Transaction transaction, MoneyFormatter money, DateFormatter dates,
@@ -92,6 +104,10 @@ public class TransactionAdapter extends ListAdapter<Transaction, TransactionAdap
                     credit ? R.string.transaction_amount_credit : R.string.transaction_amount_debit,
                     money.format(transaction.getAmount(), currencyCode)));
             date.setText(dates.formatTimestamp(transaction.getDate()));
+            note.setText(transaction.getNote());
+            note.setVisibility(transaction.getNote().isEmpty() ? View.GONE : View.VISIBLE);
+            note.setTextColor(amount.getCurrentTextColor());
+            date.setTextColor(amount.getCurrentTextColor());
         }
 
         private int color(@AttrRes int attribute) {

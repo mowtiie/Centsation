@@ -8,7 +8,6 @@ import com.eipna.centsation.domain.usecase.FakeDeadlineScheduler;
 import com.eipna.centsation.domain.usecase.FakeSavingRepository;
 import com.eipna.centsation.domain.usecase.FixedTimeSource;
 import com.eipna.centsation.domain.usecase.GetSavings;
-import com.eipna.centsation.domain.usecase.MakeTransaction;
 import com.eipna.centsation.domain.usecase.SetArchived;
 import com.eipna.centsation.ui.TestExecutors;
 import org.junit.Before;
@@ -20,7 +19,6 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class MainViewModelTest {
@@ -44,7 +42,6 @@ public class MainViewModelTest {
                 new GetSavings(repo),
                 new SetArchived(repo, scheduler, time),
                 new DeleteSaving(repo, scheduler),
-                new MakeTransaction(repo),
                 sortSettings,
                 TestExecutors.DIRECT);
     }
@@ -98,49 +95,6 @@ public class MainViewModelTest {
         viewModel.setSortAscending(false);
         assertEquals(java.util.Arrays.asList("beta", "Alpha"), names());
         assertFalse(sortSettings.ascending);
-    }
-
-    @Test
-    public void deposit_updatesTheListedBalance() {
-        store("1", "Trip", 10);
-        viewModel.loadSavings();
-
-        viewModel.deposit(viewModel.getSavings().getValue().get(0), 5);
-
-        assertEquals(15, viewModel.getSavings().getValue().get(0).getCurrentSaving(), 0.0);
-        assertNull(viewModel.getMessages().getValue());
-    }
-
-    @Test
-    public void withdraw_withinTheBalance_updatesTheListedBalance() {
-        store("1", "Trip", 10);
-        viewModel.loadSavings();
-
-        viewModel.withdraw(viewModel.getSavings().getValue().get(0), 4);
-
-        assertEquals(6, viewModel.getSavings().getValue().get(0).getCurrentSaving(), 0.0);
-    }
-
-    @Test
-    public void withdraw_beyondTheBalance_listsANegativeBalance() {
-        store("1", "Trip", 10);
-        viewModel.loadSavings();
-
-        viewModel.withdraw(viewModel.getSavings().getValue().get(0), 10.01);
-
-        assertEquals(-0.01, viewModel.getSavings().getValue().get(0).getCurrentSaving(), 0.0);
-    }
-
-    @Test
-    public void transaction_onASavingThatWasDeleted_tellsTheUser() {
-        store("1", "Trip", 100);
-        viewModel.loadSavings();
-        Saving staleSnapshot = viewModel.getSavings().getValue().get(0);
-        repo.delete("1");
-
-        viewModel.withdraw(staleSnapshot, 50);
-
-        assertEquals(MainViewModel.Message.TRANSACTION_FAILED, viewModel.getMessages().getValue().getContentIfNotHandled());
     }
 
     @Test

@@ -17,12 +17,13 @@ public class FakeSavingRepository implements SavingRepository {
 
     public final Map<String, Saving> stored = new LinkedHashMap<>();
     public final List<Transaction> transactions = new ArrayList<>();
+    private int nextTransactionID = 1;
 
     @Override
     public boolean create(@NonNull Saving saving) {
         if (stored.containsKey(saving.getID())) return false;
         stored.put(saving.getID(), saving);
-        transactions.add(new Transaction(Transaction.NEW_ID, saving.getID(), saving.getCurrentSaving(), TransactionType.CREATED, 0));
+        transactions.add(new Transaction(nextTransactionID++, saving.getID(), saving.getCurrentSaving(), TransactionType.CREATED, 0));
         return true;
     }
 
@@ -65,15 +66,46 @@ public class FakeSavingRepository implements SavingRepository {
     }
 
     @Override
-    public boolean applyTransaction(@NonNull String savingID, double amount, @NonNull TransactionType type) {
+    public boolean applyTransaction(@NonNull String savingID, double amount, @NonNull TransactionType type,
+                                    long date, @NonNull String note) {
         Saving existing = stored.get(savingID);
         if (existing == null || amount <= 0 || Double.isNaN(amount) || Double.isInfinite(amount)) return false;
         double delta = type == TransactionType.DEPOSIT ? amount : type == TransactionType.WITHDRAW ? -amount : 0;
-        double result = Math.round((existing.getCurrentSaving() + delta) * 100) / 100.0;
         if (delta == 0) return false;
-        stored.put(savingID, existing.withCurrentSaving(result));
-        transactions.add(new Transaction(Transaction.NEW_ID, savingID, amount, type, 0));
+        adjustBalance(savingID, delta);
+        transactions.add(new Transaction(nextTransactionID++, savingID, amount, type, date, note));
         return true;
+    }
+
+    @Override
+    public boolean editTransaction(@NonNull Transaction edited) {
+        int index = indexOf(edited.getSavingID(), edited.getID());
+        if (index < 0) return false;
+        adjustBalance(edited.getSavingID(), edited.getSignedAmount() - transactions.get(index).getSignedAmount());
+        transactions.set(index, edited);
+        return true;
+    }
+
+    @Override
+    public boolean deleteTransaction(@NonNull String savingID, int transactionID) {
+        int index = indexOf(savingID, transactionID);
+        if (index < 0) return false;
+        adjustBalance(savingID, -transactions.remove(index).getSignedAmount());
+        return true;
+    }
+
+    private int indexOf(String savingID, int transactionID) {
+        for (int i = 0; i < transactions.size(); i++) {
+            Transaction t = transactions.get(i);
+            if (t.getID() == transactionID && t.getSavingID().equals(savingID)) return i;
+        }
+        return -1;
+    }
+
+    private void adjustBalance(String savingID, double delta) {
+        Saving existing = stored.get(savingID);
+        double result = Math.round((existing.getCurrentSaving() + delta) * 100) / 100.0;
+        stored.put(savingID, existing.withCurrentSaving(result));
     }
 
     @NonNull
