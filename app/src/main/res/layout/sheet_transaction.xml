@@ -120,7 +120,8 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_submit"
-                android:text="@string/dialog_button_submit"
+                style="@style/Widget.Material3.Button"
+                android:text="@string/dialog_button_create"
                 android:layout_marginStart="4dp"
                 android:layout_width="0dp"
                 android:layout_weight="1"

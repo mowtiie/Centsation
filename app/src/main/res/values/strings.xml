@@ -75,7 +75,8 @@
     <string name="dialog_button_cancel">Cancel</string>
     <string name="dialog_button_close">Close</string>
     <string name="dialog_button_delete">Delete</string>
-    <string name="dialog_button_submit">Submit</string>
+    <string name="dialog_button_create">Create</string>
+    <string name="dialog_button_save">Save</string>
 
     <string name="menu_item_save">Save</string>
     <string name="menu_item_archive">Archive</string>

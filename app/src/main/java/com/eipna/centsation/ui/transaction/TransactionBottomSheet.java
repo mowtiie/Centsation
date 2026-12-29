@@ -107,6 +107,7 @@ public class TransactionBottomSheet extends BottomSheetDialogFragment {
 
         binding.sheetTitle.setText(adding
                 ? R.string.dialog_title_create_transaction : R.string.dialog_title_edit_transaction);
+        binding.buttonSubmit.setText(adding ? R.string.dialog_button_create : R.string.dialog_button_save);
         binding.buttonCancel.setOnClickListener(v -> dismiss());
         binding.buttonSubmit.setOnClickListener(v -> save());
         binding.buttonDelete.setOnClickListener(v -> confirmDelete());
