@@ -249,14 +249,10 @@ public class MainActivity extends CentsationActivity implements SavingAdapter.Li
 
                 if (depositOption.isChecked()) {
                     viewModel.deposit(selectedSaving, amount);
-                    dialog.dismiss();
                 } else if (withdrawOption.isChecked()) {
-                    if (!viewModel.withdraw(selectedSaving, amount)) {
-                        amountLayout.setError(getString(R.string.field_error_negative_saving));
-                        return;
-                    }
-                    dialog.dismiss();
+                    viewModel.withdraw(selectedSaving, amount);
                 }
+                dialog.dismiss();
             });
         });
         dialog.show();

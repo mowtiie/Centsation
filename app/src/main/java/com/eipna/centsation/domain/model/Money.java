@@ -9,9 +9,4 @@ public final class Money {
     public static long toCents(double amount) {
         return Math.round(amount * 100);
     }
-
-    /** True if the balance covers the amount, comparing in cents (0.7 + 0.1 covers 0.8). */
-    public static boolean covers(double balance, double amount) {
-        return toCents(balance) >= toCents(amount);
-    }
 }

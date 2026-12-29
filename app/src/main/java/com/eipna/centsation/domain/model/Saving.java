@@ -12,6 +12,9 @@ public final class Saving {
     /** Stored in the deadline column when a saving has no deadline. */
     public static final long NO_DEADLINE = 0L;
 
+    /** Stored in the goal column when a saving has no goal. */
+    public static final double NO_GOAL = 0;
+
     /** The highest progress reported; anything above is shown as "999+". */
     public static final int MAX_PROGRESS_PERCENT = 999;
 
@@ -80,13 +83,17 @@ public final class Saving {
         return hasDeadline() && getReminderTime() > now;
     }
 
+    public boolean hasGoal() {
+        return Money.toCents(goal) > 0;
+    }
+
     public boolean isGoalReached() {
-        return Money.toCents(currentSaving) >= Money.toCents(goal);
+        return hasGoal() && Money.toCents(currentSaving) >= Money.toCents(goal);
     }
 
     /**
-     * Whole percent of the goal saved, from 0 to {@link #MAX_PROGRESS_PERCENT}. 0 when the goal or
-     * the balance is not positive. May exceed 100.
+     * Whole percent of the goal saved, from 0 to {@link #MAX_PROGRESS_PERCENT}. 0 when there is no
+     * goal or the balance is not positive. May exceed 100.
      */
     public int getProgressPercent() {
         long goalCents = Money.toCents(goal);

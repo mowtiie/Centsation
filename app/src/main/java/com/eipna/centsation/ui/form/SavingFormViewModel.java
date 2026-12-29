@@ -127,22 +127,26 @@ public class SavingFormViewModel extends ViewModel {
         String trimmedName = name == null ? "" : name.trim();
         boolean editing = isEditing();
         AmountValidator.Result current = editing ? null : AmountValidator.validate(currentSavingText, AmountValidator.Rule.NON_NEGATIVE);
-        AmountValidator.Result goal = AmountValidator.validate(goalText, AmountValidator.Rule.POSITIVE);
+        // A blank goal means "just track the balance"; anything typed still has to be a positive amount.
+        AmountValidator.Result goal = goalText == null || goalText.trim().isEmpty()
+                ? null
+                : AmountValidator.validate(goalText, AmountValidator.Rule.POSITIVE);
 
         Validation result = new Validation(
                 trimmedName.isEmpty(),
                 current == null ? null : current.getError(),
-                goal.getError());
+                goal == null ? null : goal.getError());
         validation.setValue(result);
         if (!result.isValid()) return;
 
         saving = true;
+        double goalAmount = goal == null ? Saving.NO_GOAL : goal.getValue();
         Long picked = deadline.getValue();
         long deadlineMillis = picked == null ? Saving.NO_DEADLINE : picked;
         ioExecutor.execute(() -> {
             boolean stored = editing
-                    ? updateSaving.execute(savingID, trimmedName, goal.getValue(), notes, deadlineMillis)
-                    : createSaving.execute(trimmedName, current.getValue(), goal.getValue(), notes, deadlineMillis);
+                    ? updateSaving.execute(savingID, trimmedName, goalAmount, notes, deadlineMillis)
+                    : createSaving.execute(trimmedName, current.getValue(), goalAmount, notes, deadlineMillis);
             if (!stored) saving = false;
             outcomes.postValue(new Event<>(stored ? Outcome.SAVED : Outcome.SAVE_FAILED));
         });

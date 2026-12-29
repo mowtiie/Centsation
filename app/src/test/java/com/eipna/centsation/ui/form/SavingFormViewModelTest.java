@@ -69,7 +69,7 @@ public class SavingFormViewModelTest {
         SavingFormViewModel.Validation validation = viewModel.getValidation().getValue();
         assertTrue(validation.nameRequired);
         assertEquals(AmountValidator.Error.REQUIRED, validation.currentSavingError);
-        assertEquals(AmountValidator.Error.REQUIRED, validation.goalError);
+        assertNull(validation.goalError);
         assertTrue(repo.stored.isEmpty());
         assertNull(viewModel.getOutcomes().getValue());
     }
@@ -84,6 +84,16 @@ public class SavingFormViewModelTest {
         assertEquals(AmountValidator.Error.NEGATIVE, validation.currentSavingError);
         assertEquals(AmountValidator.Error.NOT_POSITIVE, validation.goalError);
         assertTrue(repo.stored.isEmpty());
+    }
+
+    @Test
+    public void create_withABlankGoal_storesASavingWithoutOne() {
+        viewModel.start(null);
+
+        viewModel.save("Jar", "5", "  ", "");
+
+        assertEquals(SavingFormViewModel.Outcome.SAVED, outcome());
+        assertFalse(repo.stored.values().iterator().next().hasGoal());
     }
 
     @Test
@@ -131,7 +141,7 @@ public class SavingFormViewModelTest {
     @Test
     public void fixingTheFormAfterAnError_savesOnTheNextAttempt() {
         viewModel.start(null);
-        viewModel.save("Trip", "0", "", "");
+        viewModel.save("Trip", "0", "0", "");
         assertTrue(repo.stored.isEmpty());
 
         viewModel.save("Trip", "0", "100", "");

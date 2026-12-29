@@ -113,7 +113,9 @@ public class SavingFormActivity extends CentsationActivity {
         // Only fill fields that are still empty, so text restored after the process was killed is not overwritten.
         fillIfEmpty(binding.fieldSavingNameText, saving.getName());
         // Always a dot, whatever the device language: the validator only accepts plain decimals.
-        fillIfEmpty(binding.fieldSavingGoalText, String.format(Locale.US, "%.2f", saving.getGoal()));
+        if (saving.hasGoal()) {
+            fillIfEmpty(binding.fieldSavingGoalText, String.format(Locale.US, "%.2f", saving.getGoal()));
+        }
         fillIfEmpty(binding.fieldSavingNotesText, saving.getNotes());
     }
 

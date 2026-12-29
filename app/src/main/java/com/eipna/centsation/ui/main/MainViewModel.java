@@ -5,7 +5,6 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import com.eipna.centsation.di.IoExecutor;
-import com.eipna.centsation.domain.model.Money;
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.model.SortCriteria;
 import com.eipna.centsation.domain.model.TransactionType;
@@ -60,7 +59,7 @@ public class MainViewModel extends ViewModel {
         return savingsLiveData;
     }
 
-    /** One-time messages for the screen to show, such as a refused transaction. */
+    /** One-time messages for the screen to show, such as a failed transaction. */
     public LiveData<Event<Message>> getMessages() {
         return messages;
     }
@@ -129,11 +128,8 @@ public class MainViewModel extends ViewModel {
         runTransaction(saving, amount, TransactionType.DEPOSIT);
     }
 
-    /** @return false right away if the (possibly stale) balance on screen cannot cover the amount */
-    public boolean withdraw(Saving saving, double amount) {
-        if (!Money.covers(saving.getCurrentSaving(), amount)) return false;
+    public void withdraw(Saving saving, double amount) {
         runTransaction(saving, amount, TransactionType.WITHDRAW);
-        return true;
     }
 
     private void runTransaction(Saving saving, double amount, TransactionType type) {

@@ -70,6 +70,7 @@
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/field_saving_goal_layout"
                 android:hint="@string/field_saving_goal"
+                app:helperText="@string/field_helper_optional"
                 android:layout_marginTop="16dp"
                 android:layout_marginBottom="16dp"
                 android:layout_width="match_parent"

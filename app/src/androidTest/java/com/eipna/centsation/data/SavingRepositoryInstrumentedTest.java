@@ -102,13 +102,13 @@ public class SavingRepositoryInstrumentedTest {
     }
 
     @Test
-    public void withdraw_beyondBalance_isRejectedAndChangesNothing() {
+    public void withdraw_beyondBalance_leavesItNegative() {
         savings.create(saving("a", 10, 100));
 
-        assertFalse(savings.applyTransaction("a", 10.01, TransactionType.WITHDRAW));
+        assertTrue(savings.applyTransaction("a", 10.01, TransactionType.WITHDRAW));
 
-        assertEquals(10, savings.getSaving("a").getCurrentSaving(), 0.0);
-        assertEquals(1, transactions.getForSaving("a").size());
+        assertEquals(-0.01, savings.getSaving("a").getCurrentSaving(), 0.0);
+        assertEquals(2, transactions.getForSaving("a").size());
     }
 
     @Test

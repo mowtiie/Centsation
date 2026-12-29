@@ -116,32 +116,31 @@ public class MainViewModelTest {
         store("1", "Trip", 10);
         viewModel.loadSavings();
 
-        assertTrue(viewModel.withdraw(viewModel.getSavings().getValue().get(0), 4));
+        viewModel.withdraw(viewModel.getSavings().getValue().get(0), 4);
 
         assertEquals(6, viewModel.getSavings().getValue().get(0).getCurrentSaving(), 0.0);
     }
 
     @Test
-    public void withdraw_beyondTheBalanceOnScreen_isRefusedAtOnce() {
+    public void withdraw_beyondTheBalance_listsANegativeBalance() {
         store("1", "Trip", 10);
         viewModel.loadSavings();
 
-        assertFalse(viewModel.withdraw(viewModel.getSavings().getValue().get(0), 10.01));
+        viewModel.withdraw(viewModel.getSavings().getValue().get(0), 10.01);
 
-        assertEquals(10, repo.getSaving("1").getCurrentSaving(), 0.0);
+        assertEquals(-0.01, viewModel.getSavings().getValue().get(0).getCurrentSaving(), 0.0);
     }
 
     @Test
-    public void withdraw_thatTheStoredBalanceCannotCover_tellsTheUser() {
+    public void transaction_onASavingThatWasDeleted_tellsTheUser() {
         store("1", "Trip", 100);
         viewModel.loadSavings();
         Saving staleSnapshot = viewModel.getSavings().getValue().get(0);
-        repo.applyTransaction("1", 95, com.eipna.centsation.domain.model.TransactionType.WITHDRAW);
+        repo.delete("1");
 
-        assertTrue(viewModel.withdraw(staleSnapshot, 50));
+        viewModel.withdraw(staleSnapshot, 50);
 
         assertEquals(MainViewModel.Message.TRANSACTION_FAILED, viewModel.getMessages().getValue().getContentIfNotHandled());
-        assertEquals(5, repo.getSaving("1").getCurrentSaving(), 0.0);
     }
 
     @Test

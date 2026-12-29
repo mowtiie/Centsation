@@ -17,8 +17,8 @@ public class MakeTransaction {
     }
 
     /**
-     * Deposits or withdraws money. The amount is checked again here, and the repository refuses a
-     * withdrawal that would take the balance below zero.
+     * Deposits or withdraws money. The amount is checked again here. A withdrawal may take the
+     * balance below zero.
      *
      * @return false if nothing was changed
      */

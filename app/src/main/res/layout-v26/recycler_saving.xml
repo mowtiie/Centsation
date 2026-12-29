@@ -51,6 +51,7 @@
                 tools:ignore="HardcodedText" />
 
             <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/saving_out_of"
                 android:text="@string/saving_out_of"
                 android:textColor="?attr/colorOnSurface"
                 android:textAppearance="?attr/textAppearanceBodyLarge"

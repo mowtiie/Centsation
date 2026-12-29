@@ -36,9 +36,9 @@ public class MakeTransactionTest {
     }
 
     @Test
-    public void withdrawingMoreThanTheBalance_isRefused() {
-        assertFalse(makeTransaction.execute("a", 10.01, TransactionType.WITHDRAW));
-        assertEquals(10, balance(), 0.0);
+    public void withdrawingMoreThanTheBalance_leavesItNegative() {
+        assertTrue(makeTransaction.execute("a", 10.01, TransactionType.WITHDRAW));
+        assertEquals(-0.01, balance(), 0.0);
     }
 
     @Test

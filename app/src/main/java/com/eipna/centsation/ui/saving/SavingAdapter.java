@@ -94,7 +94,7 @@ public class SavingAdapter extends ListAdapter<Saving, SavingAdapter.ViewHolder>
     public static class ViewHolder extends RecyclerView.ViewHolder {
 
         final MaterialCardView parent;
-        final MaterialTextView name, saving, goal, percent, deadline;
+        final MaterialTextView name, saving, outOf, goal, percent, deadline;
         final MaterialButton update, history, archive, unarchive, delete, share;
 
         final LinearLayout description;
@@ -107,6 +107,7 @@ public class SavingAdapter extends ListAdapter<Saving, SavingAdapter.ViewHolder>
             parent = itemView.findViewById(R.id.saving_parent);
             name = itemView.findViewById(R.id.saving_name);
             saving = itemView.findViewById(R.id.saving_current_saving);
+            outOf = itemView.findViewById(R.id.saving_out_of);
             goal = itemView.findViewById(R.id.saving_goal);
             percent = itemView.findViewById(R.id.saving_percent);
             description = itemView.findViewById(R.id.saving_description);
@@ -154,6 +155,11 @@ public class SavingAdapter extends ListAdapter<Saving, SavingAdapter.ViewHolder>
                 deadline.setText(context.getString(R.string.saving_deadline, dates.formatDeadline(currentSaving.getDeadline())));
             }
 
+            int goalVisibility = currentSaving.hasGoal() ? View.VISIBLE : View.GONE;
+            outOf.setVisibility(goalVisibility);
+            goal.setVisibility(goalVisibility);
+            percent.setVisibility(goalVisibility);
+            progress.setVisibility(goalVisibility);
             percent.setText(percentValue >= Saving.MAX_PROGRESS_PERCENT
                     ? context.getString(R.string.saving_percent_max)
                     : context.getString(R.string.saving_percent, percentValue));

@@ -89,18 +89,17 @@ public class SavingDao {
 
     /**
      * Applies a signed change to the stored balance in one statement, so concurrent callers
-     * cannot overwrite each other. The result is rounded to cents so errors do not build up, and a
-     * change that would make the balance negative is refused.
+     * cannot overwrite each other. The result is rounded to cents so errors do not build up. The
+     * balance may go below zero.
      *
      * @return true if exactly one row was updated
      */
     public boolean adjustBalance(String savingID, double delta) {
         String sql = "UPDATE " + TABLE_SAVING + " SET " + COLUMN_SAVING_CURRENT_SAVING + " = ROUND(" + COLUMN_SAVING_CURRENT_SAVING + " + ?, 2) WHERE " +
-                COLUMN_SAVING_ID + " = ? AND ROUND(" + COLUMN_SAVING_CURRENT_SAVING + " + ?, 2) >= 0";
+                COLUMN_SAVING_ID + " = ?";
         try (SQLiteStatement statement = db().compileStatement(sql)) {
             statement.bindDouble(1, delta);
             statement.bindString(2, savingID);
-            statement.bindDouble(3, delta);
             return statement.executeUpdateDelete() == 1;
         }
     }

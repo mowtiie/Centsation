@@ -38,8 +38,8 @@ public interface SavingRepository {
     /**
      * Records a deposit or withdrawal and changes the balance in one atomic step.
      *
-     * @return false if the saving is missing, the amount is not a positive finite number, or a
-     * withdrawal would take the balance below zero; nothing is changed in that case
+     * @return false if the saving is missing or the amount is not a positive finite number; nothing
+     * is changed in that case. A withdrawal may take the balance below zero.
      */
     boolean applyTransaction(@NonNull String savingID, double amount, @NonNull TransactionType type);
 

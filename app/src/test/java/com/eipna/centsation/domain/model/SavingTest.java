@@ -55,6 +55,13 @@ public class SavingTest {
         assertFalse(saving(99.99, 100, 0).isGoalReached());
     }
 
+    @Test
+    public void withoutAGoal_theSavingIsNeverReached() {
+        assertFalse(saving(10, 0, 0).hasGoal());
+        assertFalse(saving(10, 0, 0).isGoalReached());
+        assertFalse(saving(0, 0, 0).isGoalReached());
+    }
+
     private static long localTime(java.util.TimeZone zone, int year, int month, int day, int hour, int minute) {
         java.util.Calendar c = java.util.Calendar.getInstance(zone);
         c.clear();
