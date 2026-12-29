@@ -47,6 +47,7 @@
     <string name="field_saving_name">Name</string>
     <string name="field_saving_current_saving">Current Saving</string>
     <string name="field_transaction_amount">Amount</string>
+    <string name="field_transaction_type">Type</string>
     <string name="field_transaction_date">Date</string>
     <string name="field_transaction_note">Note</string>
     <string name="field_saving_goal">Goal</string>

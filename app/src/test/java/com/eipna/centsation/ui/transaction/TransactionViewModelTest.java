@@ -53,7 +53,9 @@ public class TransactionViewModelTest {
     public void adding_aWithdrawalWithANote() {
         viewModel.start("a", Transaction.NEW_ID);
 
-        assertTrue(viewModel.save("12.5", true, "rent"));
+        viewModel.setWithdraw(true);
+
+        assertTrue(viewModel.save("12.5", "rent"));
 
         assertEquals(-2.5, balance(), 0.0);
         assertEquals("rent", repo.transactions.get(1).getNote());
@@ -65,7 +67,7 @@ public class TransactionViewModelTest {
     public void anInvalidAmount_showsAnErrorAndStoresNothing() {
         viewModel.start("a", Transaction.NEW_ID);
 
-        assertFalse(viewModel.save("0", false, ""));
+        assertFalse(viewModel.save("0", ""));
 
         assertEquals(AmountValidator.Error.NOT_POSITIVE, viewModel.getAmountError().getValue());
         assertEquals(1, repo.transactions.size());
@@ -76,10 +78,22 @@ public class TransactionViewModelTest {
     public void editing_theOpeningEntry_keepsItsTypeAndAllowsZero() {
         viewModel.start("a", repo.transactions.get(0).getID());
 
-        assertTrue(viewModel.save("0", true, ""));
+        viewModel.setWithdraw(true);
+
+        assertTrue(viewModel.save("0", ""));
 
         assertEquals(TransactionType.CREATED, repo.transactions.get(0).getType());
         assertEquals(0, balance(), 0.0);
+    }
+
+    @Test
+    public void editing_aWithdrawal_preselectsWithdraw() {
+        repo.applyTransaction("a", 5, TransactionType.WITHDRAW, 1, "");
+        viewModel.start("a", repo.transactions.get(1).getID());
+
+        assertTrue(viewModel.getWithdraw().getValue());
+        assertTrue(viewModel.save("4", ""));
+        assertEquals(TransactionType.WITHDRAW, repo.transactions.get(1).getType());
     }
 
     @Test
@@ -105,7 +119,7 @@ public class TransactionViewModelTest {
         viewModel.start("a", Transaction.NEW_ID);
         repo.delete("a");
 
-        viewModel.save("1", false, "");
+        viewModel.save("1", "");
 
         assertEquals(TransactionViewModel.Outcome.FAILED, outcome());
     }

@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import com.eipna.centsation.databinding.ActivityHistoryBinding;
 import com.eipna.centsation.ui.common.CentsationActivity;
-import com.eipna.centsation.ui.transaction.TransactionDialogFragment;
+import com.eipna.centsation.ui.transaction.TransactionBottomSheet;
 import dagger.hilt.android.AndroidEntryPoint;
 
 @AndroidEntryPoint
@@ -34,13 +34,13 @@ public class HistoryActivity extends CentsationActivity {
         viewModel.setSavingID(getIntent().getStringExtra(EXTRA_SAVING_ID));
 
         TransactionAdapter transactionAdapter = new TransactionAdapter(
-                transaction -> TransactionDialogFragment.show(getSupportFragmentManager(),
+                transaction -> TransactionBottomSheet.show(getSupportFragmentManager(),
                         transaction.getSavingID(), transaction.getID()),
                 moneyFormatter, dateFormatter);
         binding.recyclerView.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerView.setAdapter(transactionAdapter);
 
-        getSupportFragmentManager().setFragmentResultListener(TransactionDialogFragment.RESULT_CHANGED, this,
+        getSupportFragmentManager().setFragmentResultListener(TransactionBottomSheet.RESULT_CHANGED, this,
                 (key, result) -> viewModel.loadTransactions());
         viewModel.getSaving().observe(this, saving -> transactionAdapter.setCurrencyCode(saving.getCurrencyCode()));
         viewModel.getTransactions().observe(this, transactionAdapter::submitList);

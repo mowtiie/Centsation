@@ -19,7 +19,7 @@ import com.eipna.centsation.databinding.ActivityMainBinding;
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.domain.model.SortCriteria;
 import com.eipna.centsation.domain.model.Transaction;
-import com.eipna.centsation.ui.transaction.TransactionDialogFragment;
+import com.eipna.centsation.ui.transaction.TransactionBottomSheet;
 import com.eipna.centsation.ui.about.AboutActivity;
 import com.eipna.centsation.ui.archive.ArchiveActivity;
 import com.eipna.centsation.ui.common.CentsationActivity;
@@ -71,7 +71,7 @@ public class MainActivity extends CentsationActivity implements SavingAdapter.Li
         binding.savingList.setAdapter(savingAdapter);
 
         viewModel.getSavings().observe(this, this::onSavingsChanged);
-        getSupportFragmentManager().setFragmentResultListener(TransactionDialogFragment.RESULT_CHANGED, this,
+        getSupportFragmentManager().setFragmentResultListener(TransactionBottomSheet.RESULT_CHANGED, this,
                 (key, result) -> viewModel.loadSavings());
 
         binding.createSaving.setOnClickListener(v -> startActivity(SavingFormActivity.newIntent(this, null)));
@@ -184,7 +184,7 @@ public class MainActivity extends CentsationActivity implements SavingAdapter.Li
                 ShareIntents.shareText(this, selected.getNotes());
                 break;
             case TRANSACTION:
-                TransactionDialogFragment.show(getSupportFragmentManager(), selected.getID(), Transaction.NEW_ID);
+                TransactionBottomSheet.show(getSupportFragmentManager(), selected.getID(), Transaction.NEW_ID);
                 break;
             case ARCHIVE:
                 viewModel.archiveSaving(selected);

@@ -28,13 +28,13 @@ import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
 
-/** Drives the dialog that adds a deposit or withdrawal, or corrects a history entry. */
+/** Drives the sheet that adds a deposit or withdrawal, or corrects a history entry. */
 @HiltViewModel
 public class TransactionViewModel extends ViewModel {
 
     public enum Outcome {DONE, FAILED, NOT_FOUND}
 
-    /** What the dialog is about; a null entry means a new one is being added. */
+    /** What the sheet is about; a null entry means a new one is being added. */
     public static final class Loaded {
         @NonNull
         public final Saving saving;
@@ -48,6 +48,7 @@ public class TransactionViewModel extends ViewModel {
     }
 
     private static final String STATE_DATE = "date";
+    private static final String STATE_WITHDRAW = "withdraw";
 
     private final GetSaving getSaving;
     private final TransactionRepository transactions;
@@ -59,6 +60,7 @@ public class TransactionViewModel extends ViewModel {
 
     // Saved state, so a chosen date is not lost when the process is killed.
     private final MutableLiveData<Long> date;
+    private final MutableLiveData<Boolean> withdraw;
     private final MutableLiveData<Loaded> loaded = new MutableLiveData<>();
     private final MutableLiveData<AmountValidator.Error> amountError = new MutableLiveData<>();
     private final MutableLiveData<Event<Outcome>> outcomes = new MutableLiveData<>();
@@ -80,10 +82,11 @@ public class TransactionViewModel extends ViewModel {
         this.deleteTransaction = deleteTransaction;
         this.time = time;
         this.date = state.getLiveData(STATE_DATE);
+        this.withdraw = state.getLiveData(STATE_WITHDRAW);
         this.ioExecutor = ioExecutor;
     }
 
-    /** Call once per dialog; later calls do nothing. Pass {@link Transaction#NEW_ID} to add an entry. */
+    /** Call once per sheet; later calls do nothing. Pass {@link Transaction#NEW_ID} to add an entry. */
     public void start(@NonNull String savingID, int transactionID) {
         if (started) return;
         started = true;
@@ -100,6 +103,9 @@ public class TransactionViewModel extends ViewModel {
                 return;
             }
             if (entry != null && date.getValue() == null) date.postValue(entry.getDate());
+            if (entry != null && withdraw.getValue() == null) {
+                withdraw.postValue(entry.getType() == TransactionType.WITHDRAW);
+            }
             loaded.postValue(new Loaded(saving, entry));
         });
     }
@@ -111,6 +117,15 @@ public class TransactionViewModel extends ViewModel {
     /** When the money moved. */
     public LiveData<Long> getDate() {
         return date;
+    }
+
+    /** The chosen type; null means the default, a deposit. */
+    public LiveData<Boolean> getWithdraw() {
+        return withdraw;
+    }
+
+    public void setWithdraw(boolean chosen) {
+        withdraw.setValue(chosen);
     }
 
     /** Null when the amount is fine. */
@@ -140,11 +155,11 @@ public class TransactionViewModel extends ViewModel {
     }
 
     /**
-     * Adds or corrects the entry. Does nothing while the dialog is still loading or saving.
+     * Adds or corrects the entry. Does nothing while the sheet is still loading or saving.
      *
      * @return true if the input was accepted and is being stored
      */
-    public boolean save(@Nullable String amountText, boolean withdraw, @Nullable String note) {
+    public boolean save(@Nullable String amountText, @Nullable String note) {
         Loaded current = loaded.getValue();
         Long when = date.getValue();
         if (busy || current == null || when == null) return false;
@@ -157,7 +172,7 @@ public class TransactionViewModel extends ViewModel {
         if (!amount.isValid()) return false;
 
         TransactionType type = opening ? TransactionType.CREATED
-                : withdraw ? TransactionType.WITHDRAW : TransactionType.DEPOSIT;
+                : Boolean.TRUE.equals(withdraw.getValue()) ? TransactionType.WITHDRAW : TransactionType.DEPOSIT;
         busy = true;
         ioExecutor.execute(() -> report(entry == null
                 ? makeTransaction.execute(savingID, amount.getValue(), type, when, note)
