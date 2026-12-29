@@ -21,11 +21,13 @@ public final class TransactionDatePicker {
 
     public static void show(@NonNull FragmentManager fragmentManager, long selectedDay, long today,
                             @NonNull LongConsumer onPicked) {
+        // An imported entry can lie ahead of today, and the calendar rejects opening past its end.
+        long shown = Math.min(selectedDay, today);
         MaterialDatePicker<Long> picker = MaterialDatePicker.Builder.datePicker()
-                .setSelection(selectedDay)
+                .setSelection(shown)
                 .setCalendarConstraints(new CalendarConstraints.Builder()
                         .setEnd(today)
-                        .setOpenAt(selectedDay)
+                        .setOpenAt(shown)
                         .setValidator(DateValidatorPointBackward.before(today))
                         .build())
                 .setTitleText(R.string.transaction_date_picker_title)

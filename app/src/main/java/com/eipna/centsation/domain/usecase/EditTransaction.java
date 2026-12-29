@@ -35,7 +35,9 @@ public class EditTransaction {
     public boolean execute(int transactionID, double amount, @NonNull TransactionType type, long date,
                            @Nullable String note) {
         Transaction stored = transactions.get(transactionID);
-        if (stored == null || date > time.now()) return false;
+        if (stored == null) return false;
+        // A stored date may already be ahead (imported, or the clock moved back); keeping it is fine.
+        if (date != stored.getDate() && date > time.now()) return false;
 
         boolean opening = stored.getType() == TransactionType.CREATED;
         if (opening != (type == TransactionType.CREATED)) return false;

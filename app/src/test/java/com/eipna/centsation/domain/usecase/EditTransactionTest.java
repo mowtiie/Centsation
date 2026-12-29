@@ -76,6 +76,17 @@ public class EditTransactionTest {
     }
 
     @Test
+    public void anEntryAlreadyDatedAhead_canStillBeCorrected() {
+        repo.applyTransaction("a", 1, TransactionType.DEPOSIT, NOW + 10, "");
+        int ahead = repo.transactions.get(2).getID();
+
+        assertTrue(edit.execute(ahead, 2, TransactionType.DEPOSIT, NOW + 10, ""));
+        assertFalse(edit.execute(ahead, 2, TransactionType.DEPOSIT, NOW + 11, ""));
+
+        assertEquals(17, balance(), 0.0);
+    }
+
+    @Test
     public void invalidAmountsFutureDatesAndMissingEntries_areRefused() {
         assertFalse(edit.execute(deposit, 0, TransactionType.DEPOSIT, 1, ""));
         assertFalse(edit.execute(deposit, -1, TransactionType.DEPOSIT, 1, ""));
