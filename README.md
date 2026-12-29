@@ -75,7 +75,9 @@ keyAlias=dev
 keyPassword=<your key password>
 ```
 
-`storeFile` is resolved relative to the `app/` folder (or use an absolute path). Then:
+`storeFile` is resolved relative to the `app/` folder (or use an absolute path).
+
+**Official releases only:** add `centsation.officialRelease=true` to `gradle.properties` in your Gradle user home (`~/.gradle/`, not the project's file). Release builds then fail unless the key matches the certificate under [Verification](#verification). Then:
 
 ```
 ./gradlew assembleDebug        # build the debug APK

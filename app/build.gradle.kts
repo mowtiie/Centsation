@@ -1,3 +1,5 @@
+import java.security.KeyStore
+import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
@@ -5,8 +7,6 @@ plugins {
     id("com.google.dagger.hilt.android")
 }
 
-// Release signing comes from keystore.properties (git-ignored, never committed). Debug builds and
-// tests work without it; building a release without valid credentials fails with a clear message.
 val keystorePropertiesFile: File = rootProject.file("keystore.properties")
 val keystoreProperties = Properties()
 if (keystorePropertiesFile.exists()) {
@@ -19,13 +19,14 @@ val signingStoreFile: File? = keystoreProperties.getProperty("storeFile")
     ?.takeIf { it.isNotBlank() }
     ?.let { file(it) }
 
-// Describes what is wrong without ever including a value from the file.
 val releaseSigningProblem: String? = when {
     !keystorePropertiesFile.exists() -> "keystore.properties was not found in the project root."
     missingSigningKeys.isNotEmpty() -> "keystore.properties is missing: ${missingSigningKeys.joinToString()}."
     signingStoreFile?.exists() != true -> "The file named by storeFile in keystore.properties does not exist."
     else -> null
 }
+
+val officialCertificateSha256 = "561f3fec72e1f9878c2749d079f8b2175d02131c842955714e63365da5301baa"
 
 android {
     namespace = "com.eipna.centsation"
@@ -108,12 +109,28 @@ dependencies {
     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
 }
 
-// Without this, a release build with no signing config would quietly produce an unsigned APK.
 val requireReleaseSigning by tasks.registering {
     val problem = releaseSigningProblem
+    val checkCertificate = providers.gradleProperty("centsation.officialRelease").orNull.toBoolean()
+    val expected = officialCertificateSha256
+    val storeFile = signingStoreFile
+    val storePassword = keystoreProperties.getProperty("storePassword")
+    val keyAlias = keystoreProperties.getProperty("keyAlias")
     doLast {
         if (problem != null) {
             throw GradleException("Cannot build a signed release. $problem See \"Building from Source\" in README.md.")
+        }
+        if (!checkCertificate) return@doLast
+
+        val certificate = runCatching {
+            KeyStore.getInstance(storeFile!!, storePassword!!.toCharArray()).getCertificate(keyAlias)!!.encoded
+        }.getOrElse {
+            throw GradleException("Cannot check the signing certificate: the keystore or key alias could not be read.")
+        }
+        val actual = MessageDigest.getInstance("SHA-256").digest(certificate)
+            .joinToString("") { "%02x".format(it) }
+        if (actual != expected) {
+            throw GradleException("Wrong signing key for an official release. Certificate SHA-256 is $actual, expected $expected.")
         }
     }
 }
