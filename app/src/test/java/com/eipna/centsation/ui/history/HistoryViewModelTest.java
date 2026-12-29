@@ -7,6 +7,7 @@ import com.eipna.centsation.domain.model.Transaction;
 import com.eipna.centsation.domain.model.TransactionType;
 import com.eipna.centsation.domain.repository.TransactionRepository;
 import com.eipna.centsation.domain.usecase.FakeSavingRepository;
+import com.eipna.centsation.domain.usecase.GetSaving;
 import com.eipna.centsation.ui.TestExecutors;
 import org.junit.Before;
 import org.junit.Rule;
@@ -43,7 +44,7 @@ public class HistoryViewModelTest {
                 return savings.transactions;
             }
         };
-        viewModel = new HistoryViewModel(transactions, TestExecutors.DIRECT);
+        viewModel = new HistoryViewModel(transactions, new GetSaving(savings), TestExecutors.DIRECT);
     }
 
     @Test
@@ -56,6 +57,16 @@ public class HistoryViewModelTest {
         viewModel.loadTransactions();
 
         assertEquals(2, viewModel.getTransactions().getValue().size());
+    }
+
+    @Test
+    public void load_exposesTheSavingForItsCurrency() {
+        savings.create(new Saving("a", "A", 10, 100, "", false, 0, "EUR"));
+
+        viewModel.setSavingID("a");
+        viewModel.loadTransactions();
+
+        assertEquals("EUR", viewModel.getSaving().getValue().getCurrencyCode());
     }
 
     @Test

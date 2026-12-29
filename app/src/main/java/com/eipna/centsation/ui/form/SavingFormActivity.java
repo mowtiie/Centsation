@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.eipna.centsation.R;
 import com.eipna.centsation.databinding.ActivitySavingFormBinding;
 import com.eipna.centsation.domain.model.AmountValidator;
+import com.eipna.centsation.domain.model.Currency;
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.ui.common.CentsationActivity;
 import com.eipna.centsation.ui.common.DeadlinePicker;
@@ -21,6 +22,7 @@ import com.eipna.centsation.ui.common.NotificationPermissionHelper;
 import com.eipna.centsation.ui.common.ValidationMessages;
 import dagger.hilt.android.AndroidEntryPoint;
 
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -57,14 +59,14 @@ public class SavingFormActivity extends CentsationActivity {
         }
         binding.fieldSavingCurrentSavingLayout.setVisibility(editing ? android.view.View.GONE : android.view.View.VISIBLE);
 
-        moneyFormatter.applySymbol(binding.fieldSavingCurrentSavingLayout);
-        moneyFormatter.applySymbol(binding.fieldSavingGoalLayout);
 
         notificationPermission = new NotificationPermissionHelper(this,
                 () -> DeadlinePicker.show(getSupportFragmentManager(), viewModel::setDeadline));
         DeadlinePicker.reattach(getSupportFragmentManager(), viewModel::setDeadline);
         binding.fieldSavingDeadlineText.setOnClickListener(v -> notificationPermission.runWithPermission());
         binding.fieldSavingDeadlineLayout.setEndIconOnClickListener(v -> viewModel.setDeadline(Saving.NO_DEADLINE));
+
+        setUpCurrencyPicker();
 
         viewModel.getDeadline().observe(this, this::showDeadline);
         viewModel.getLoaded().observe(this, this::onLoaded);
@@ -95,6 +97,27 @@ public class SavingFormActivity extends CentsationActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    /** The first choice follows the app setting; the rest are the currencies, stored by code. */
+    private void setUpCurrencyPicker() {
+        String[] currencyNames = Currency.getNames();
+        String[] currencyCodes = Currency.getCodes();
+        String[] names = new String[currencyNames.length + 1];
+        String[] codes = new String[currencyCodes.length + 1];
+        names[0] = getString(R.string.field_saving_currency_default);
+        System.arraycopy(currencyNames, 0, names, 1, currencyNames.length);
+        System.arraycopy(currencyCodes, 0, codes, 1, currencyCodes.length);
+
+        binding.fieldSavingCurrencyText.setSimpleItems(names);
+        binding.fieldSavingCurrencyText.setOnItemClickListener(
+                (parent, view, position, id) -> viewModel.setCurrency(codes[position]));
+        viewModel.getCurrency().observe(this, code -> {
+            int index = Math.max(0, Arrays.asList(codes).indexOf(code));
+            binding.fieldSavingCurrencyText.setText(names[index], false);
+            moneyFormatter.applySymbol(binding.fieldSavingCurrentSavingLayout, code);
+            moneyFormatter.applySymbol(binding.fieldSavingGoalLayout, code);
+        });
     }
 
     private static String text(CharSequence value) {

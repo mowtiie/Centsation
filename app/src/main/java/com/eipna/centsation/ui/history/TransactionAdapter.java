@@ -5,6 +5,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import androidx.annotation.AttrRes;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -15,6 +16,8 @@ import com.eipna.centsation.ui.common.MoneyFormatter;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.textview.MaterialTextView;
+
+import java.util.Objects;
 
 public class TransactionAdapter extends ListAdapter<Transaction, TransactionAdapter.ViewHolder> {
 
@@ -33,11 +36,20 @@ public class TransactionAdapter extends ListAdapter<Transaction, TransactionAdap
 
     private final MoneyFormatter moneyFormatter;
     private final DateFormatter dateFormatter;
+    @Nullable
+    private String currencyCode;
 
     public TransactionAdapter(MoneyFormatter moneyFormatter, DateFormatter dateFormatter) {
         super(DIFF_CALLBACK);
         this.moneyFormatter = moneyFormatter;
         this.dateFormatter = dateFormatter;
+    }
+
+    /** The currency of the saving whose history this is; set before the entries arrive. */
+    public void setCurrencyCode(@Nullable String currencyCode) {
+        if (Objects.equals(this.currencyCode, currencyCode)) return;
+        this.currencyCode = currencyCode;
+        notifyItemRangeChanged(0, getItemCount());
     }
 
     @NonNull
@@ -49,7 +61,7 @@ public class TransactionAdapter extends ListAdapter<Transaction, TransactionAdap
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        holder.bind(getItem(position), moneyFormatter, dateFormatter);
+        holder.bind(getItem(position), moneyFormatter, dateFormatter, currencyCode);
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
@@ -64,7 +76,8 @@ public class TransactionAdapter extends ListAdapter<Transaction, TransactionAdap
             date = itemView.findViewById(R.id.transaction_date);
         }
 
-        public void bind(Transaction transaction, MoneyFormatter money, DateFormatter dates) {
+        public void bind(Transaction transaction, MoneyFormatter money, DateFormatter dates,
+                         @Nullable String currencyCode) {
             boolean credit = transaction.getType().isCredit();
 
             // Theme attributes, not fixed colors, so dynamic color and the contrast levels apply.
@@ -77,7 +90,7 @@ public class TransactionAdapter extends ListAdapter<Transaction, TransactionAdap
 
             amount.setText(itemView.getContext().getString(
                     credit ? R.string.transaction_amount_credit : R.string.transaction_amount_debit,
-                    money.format(transaction.getAmount())));
+                    money.format(transaction.getAmount(), currencyCode)));
             date.setText(dates.formatTimestamp(transaction.getDate()));
         }
 

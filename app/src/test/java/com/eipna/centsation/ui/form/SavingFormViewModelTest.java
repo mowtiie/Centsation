@@ -97,6 +97,16 @@ public class SavingFormViewModelTest {
     }
 
     @Test
+    public void create_keepsTheChosenCurrency() {
+        viewModel.start(null);
+        viewModel.setCurrency("EUR");
+
+        viewModel.save("Trip", "0", "100", "");
+
+        assertEquals("EUR", repo.stored.values().iterator().next().getCurrencyCode());
+    }
+
+    @Test
     public void create_allowsAZeroOpeningBalance() {
         viewModel.start(null);
 
@@ -165,7 +175,7 @@ public class SavingFormViewModelTest {
     @Test
     public void edit_loadsTheSavingOnceAndExposesItsDeadline() {
         storeSaving();
-        repo.update(repo.getSaving("a").withEdits("Trip", 100, "old", FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 5));
+        repo.update(repo.getSaving("a").withEdits("Trip", 100, "old", FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 5, null));
 
         viewModel.start("a");
 
@@ -200,7 +210,7 @@ public class SavingFormViewModelTest {
     @Test
     public void edit_ofAnOverdueSaving_doesNotScheduleAnAlarm() {
         storeSaving();
-        repo.update(repo.getSaving("a").withEdits("Trip", 100, "old", FixedTimeSource.NOW - 2 * FixedTimeSource.DAY - 5));
+        repo.update(repo.getSaving("a").withEdits("Trip", 100, "old", FixedTimeSource.NOW - 2 * FixedTimeSource.DAY - 5, null));
         viewModel.start("a");
 
         viewModel.save("Trip", null, "100", "old");
@@ -243,7 +253,7 @@ public class SavingFormViewModelTest {
     @Test
     public void edit_aDeadlinePickedBeforeTheLoadFinishes_isNotOverwritten() {
         storeSaving();
-        repo.update(repo.getSaving("a").withEdits("Trip", 100, "old", FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 5));
+        repo.update(repo.getSaving("a").withEdits("Trip", 100, "old", FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 5, null));
         QueuedExecutor executor = new QueuedExecutor();
         SavingFormViewModel queued = queuedViewModel(executor);
         queued.start("a");

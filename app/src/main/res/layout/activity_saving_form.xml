@@ -53,6 +53,23 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/field_saving_currency_layout"
+                style="?attr/textInputFilledExposedDropdownMenuStyle"
+                android:hint="@string/field_saving_currency"
+                android:layout_marginTop="16dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <!-- State is kept by the ViewModel: a restored text would filter the list down to itself. -->
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:id="@+id/field_saving_currency_text"
+                    android:inputType="none"
+                    android:saveEnabled="false"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"/>
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/field_saving_current_saving_layout"
                 android:hint="@string/field_saving_current_saving"
                 android:layout_marginTop="16dp"

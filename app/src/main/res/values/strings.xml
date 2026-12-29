@@ -48,6 +48,8 @@
     <string name="field_saving_current_saving">Current Saving</string>
     <string name="field_transaction_amount">Amount</string>
     <string name="field_saving_goal">Goal</string>
+    <string name="field_saving_currency">Currency</string>
+    <string name="field_saving_currency_default">App default</string>
     <string name="field_saving_notes">Notes</string>
     <string name="field_saving_deadline">Deadline</string>
 

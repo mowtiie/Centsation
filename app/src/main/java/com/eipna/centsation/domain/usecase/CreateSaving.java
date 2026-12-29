@@ -29,8 +29,9 @@ public class CreateSaving {
      *
      * @return false if the saving could not be stored
      */
-    public boolean execute(@NonNull String name, double currentSaving, double goal, @Nullable String notes, long deadline) {
-        Saving saving = new Saving(UUID.randomUUID().toString(), name.trim(), currentSaving, goal, notes, false, deadline);
+    public boolean execute(@NonNull String name, double currentSaving, double goal, @Nullable String notes, long deadline,
+                           @Nullable String currencyCode) {
+        Saving saving = new Saving(UUID.randomUUID().toString(), name.trim(), currentSaving, goal, notes, false, deadline, currencyCode);
         if (!savings.create(saving)) return false;
         if (saving.hasUpcomingDeadline(time.now())) scheduler.schedule(saving);
         return true;

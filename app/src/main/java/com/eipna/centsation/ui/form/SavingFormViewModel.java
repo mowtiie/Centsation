@@ -47,6 +47,7 @@ public class SavingFormViewModel extends ViewModel {
     private final Executor ioExecutor;
 
     private final MutableLiveData<Long> deadline = new MutableLiveData<>(Saving.NO_DEADLINE);
+    private final MutableLiveData<String> currency = new MutableLiveData<>(null);
     private final MutableLiveData<Event<Saving>> loaded = new MutableLiveData<>();
     private final MutableLiveData<Validation> validation = new MutableLiveData<>();
     private final MutableLiveData<Event<Outcome>> outcomes = new MutableLiveData<>();
@@ -56,6 +57,7 @@ public class SavingFormViewModel extends ViewModel {
     private volatile boolean saving;
     private volatile boolean loading;
     private volatile boolean deadlineChosen;
+    private volatile boolean currencyChosen;
     @Nullable
     private String savingID;
 
@@ -85,6 +87,7 @@ public class SavingFormViewModel extends ViewModel {
             }
             // A deadline the user already picked while the saving was loading wins over the stored one.
             if (!deadlineChosen) deadline.postValue(stored.getDeadline());
+            if (!currencyChosen) currency.postValue(stored.getCurrencyCode());
             loaded.postValue(new Event<>(stored));
             loading = false;
         });
@@ -102,6 +105,16 @@ public class SavingFormViewModel extends ViewModel {
     public void setDeadline(long millis) {
         deadlineChosen = true;
         deadline.setValue(millis);
+    }
+
+    /** The chosen currency code, or null to follow the app setting. */
+    public LiveData<String> getCurrency() {
+        return currency;
+    }
+
+    public void setCurrency(@Nullable String currencyCode) {
+        currencyChosen = true;
+        currency.setValue(currencyCode);
     }
 
     /** The saving to fill the fields with, delivered once when editing. */
@@ -143,10 +156,11 @@ public class SavingFormViewModel extends ViewModel {
         double goalAmount = goal == null ? Saving.NO_GOAL : goal.getValue();
         Long picked = deadline.getValue();
         long deadlineMillis = picked == null ? Saving.NO_DEADLINE : picked;
+        String currencyCode = currency.getValue();
         ioExecutor.execute(() -> {
             boolean stored = editing
-                    ? updateSaving.execute(savingID, trimmedName, goalAmount, notes, deadlineMillis)
-                    : createSaving.execute(trimmedName, current.getValue(), goalAmount, notes, deadlineMillis);
+                    ? updateSaving.execute(savingID, trimmedName, goalAmount, notes, deadlineMillis, currencyCode)
+                    : createSaving.execute(trimmedName, current.getValue(), goalAmount, notes, deadlineMillis, currencyCode);
             if (!stored) saving = false;
             outcomes.postValue(new Event<>(stored ? Outcome.SAVED : Outcome.SAVE_FAILED));
         });

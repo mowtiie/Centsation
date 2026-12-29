@@ -55,30 +55,38 @@ public class FormattersTest {
     public void money_putsTheSymbolBeforeTheAmount() {
         MoneyFormatter money = new MoneyFormatter(settings(Currency.fromCode("GBP"), DateFormat.MM_DD_YYYY));
 
-        assertEquals("£", money.getSymbol());
-        assertEquals("£1,234.5", money.format(1234.5));
-        assertEquals("£0", money.format(0));
+        assertEquals("£", money.getSymbol(null));
+        assertEquals("£1,234.5", money.format(1234.5, null));
+        assertEquals("£0", money.format(0, null));
     }
 
     @Test
     public void money_putsSomeSymbolsAfterTheAmount() {
         MoneyFormatter money = new MoneyFormatter(settings(Currency.EURO, DateFormat.MM_DD_YYYY));
 
-        assertEquals("1,234.5\u00a0€", money.format(1234.5));
-        assertEquals("-5\u00a0€", money.format(-5));
+        assertEquals("1,234.5\u00a0€", money.format(1234.5, null));
+        assertEquals("-5\u00a0€", money.format(-5, null));
     }
 
     @Test
     public void money_putsTheMinusSignFirst() {
         MoneyFormatter money = new MoneyFormatter(settings(Currency.fromCode("GBP"), DateFormat.MM_DD_YYYY));
 
-        assertEquals("-£5", money.format(-5));
+        assertEquals("-£5", money.format(-5, null));
+    }
+
+    @Test
+    public void money_usesTheSavingsOwnCurrencyOverTheSetting() {
+        MoneyFormatter money = new MoneyFormatter(settings(Currency.fromCode("GBP"), DateFormat.MM_DD_YYYY));
+
+        assertEquals("$5", money.format(5, "USD"));
+        assertEquals("5\u00a0€", money.format(5, "EUR"));
     }
 
     @Test
     public void money_knowsWhichCurrenciesReadRightToLeft() {
-        assertFalse(new MoneyFormatter(settings(Currency.fromCode("GBP"), DateFormat.MM_DD_YYYY)).isRightToLeft());
-        assertTrue(new MoneyFormatter(settings(Currency.fromCode("SAR"), DateFormat.MM_DD_YYYY)).isRightToLeft());
+        assertFalse(new MoneyFormatter(settings(Currency.fromCode("GBP"), DateFormat.MM_DD_YYYY)).isRightToLeft(null));
+        assertTrue(new MoneyFormatter(settings(Currency.fromCode("SAR"), DateFormat.MM_DD_YYYY)).isRightToLeft(null));
     }
 
     @Test

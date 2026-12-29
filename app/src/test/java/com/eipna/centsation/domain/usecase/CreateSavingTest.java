@@ -15,7 +15,7 @@ public class CreateSavingTest {
 
     @Test
     public void storesTheSavingWithAGeneratedIdAndTrimmedName() {
-        assertTrue(createSaving.execute("  Trip ", 20, 100, null, Saving.NO_DEADLINE));
+        assertTrue(createSaving.execute("  Trip ", 20, 100, null, Saving.NO_DEADLINE, null));
 
         assertEquals(1, repo.stored.size());
         Saving saving = repo.stored.values().iterator().next();
@@ -26,14 +26,14 @@ public class CreateSavingTest {
 
     @Test
     public void futureDeadline_isScheduled() {
-        createSaving.execute("Trip", 0, 100, "", FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 1);
+        createSaving.execute("Trip", 0, 100, "", FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 1, null);
 
         assertEquals(1, scheduler.scheduled.size());
     }
 
     @Test
     public void pastDeadline_isStoredButNeverScheduled() {
-        createSaving.execute("Trip", 0, 100, "", FixedTimeSource.NOW - 2 * FixedTimeSource.DAY - 1);
+        createSaving.execute("Trip", 0, 100, "", FixedTimeSource.NOW - 2 * FixedTimeSource.DAY - 1, null);
 
         assertEquals(1, repo.stored.size());
         assertTrue(scheduler.scheduled.isEmpty());
@@ -41,7 +41,7 @@ public class CreateSavingTest {
 
     @Test
     public void noDeadline_isNotScheduled() {
-        createSaving.execute("Trip", 0, 100, "", Saving.NO_DEADLINE);
+        createSaving.execute("Trip", 0, 100, "", Saving.NO_DEADLINE, null);
 
         assertTrue(scheduler.scheduled.isEmpty());
     }

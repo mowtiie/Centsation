@@ -21,7 +21,7 @@ public class UpdateSavingTest {
 
     @Test
     public void appliesEditsAndKeepsTheBalance() {
-        assertTrue(updateSaving.execute("a", " Holiday ", 250, "notes", Saving.NO_DEADLINE));
+        assertTrue(updateSaving.execute("a", " Holiday ", 250, "notes", Saving.NO_DEADLINE, null));
 
         Saving stored = repo.getSaving("a");
         assertEquals("Holiday", stored.getName());
@@ -32,20 +32,20 @@ public class UpdateSavingTest {
 
     @Test
     public void missingSaving_returnsFalse() {
-        assertFalse(updateSaving.execute("nope", "x", 1, "", Saving.NO_DEADLINE));
+        assertFalse(updateSaving.execute("nope", "x", 1, "", Saving.NO_DEADLINE, null));
         assertTrue(scheduler.scheduled.isEmpty());
     }
 
     @Test
     public void futureDeadline_isScheduled() {
-        updateSaving.execute("a", "Trip", 100, "", FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 10);
+        updateSaving.execute("a", "Trip", 100, "", FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 10, null);
 
         assertEquals(1, scheduler.scheduled.size());
     }
 
     @Test
     public void pastDeadline_isNotScheduledSoEditingAnOverdueSavingStaysQuiet() {
-        updateSaving.execute("a", "Trip", 100, "", FixedTimeSource.NOW - 2 * FixedTimeSource.DAY - 10);
+        updateSaving.execute("a", "Trip", 100, "", FixedTimeSource.NOW - 2 * FixedTimeSource.DAY - 10, null);
 
         assertTrue(scheduler.scheduled.isEmpty());
         assertEquals(1, scheduler.cancelled.size());
@@ -53,7 +53,7 @@ public class UpdateSavingTest {
 
     @Test
     public void clearingTheDeadline_cancelsTheAlarm() {
-        updateSaving.execute("a", "Trip", 100, "", Saving.NO_DEADLINE);
+        updateSaving.execute("a", "Trip", 100, "", Saving.NO_DEADLINE, null);
 
         assertEquals(1, scheduler.cancelled.size());
         assertTrue(scheduler.scheduled.isEmpty());
@@ -63,7 +63,7 @@ public class UpdateSavingTest {
     public void archivedSaving_isNeverScheduled() {
         repo.update(repo.getSaving("a").withArchived(true));
 
-        updateSaving.execute("a", "Trip", 100, "", FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 10);
+        updateSaving.execute("a", "Trip", 100, "", FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 10, null);
 
         assertTrue(scheduler.scheduled.isEmpty());
     }

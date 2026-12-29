@@ -1,6 +1,7 @@
 package com.eipna.centsation.ui.common;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import com.eipna.centsation.domain.model.Currency;
 import com.eipna.centsation.domain.repository.DisplaySettings;
 import com.google.android.material.textfield.TextInputLayout;
@@ -8,7 +9,10 @@ import com.google.android.material.textfield.TextInputLayout;
 import javax.inject.Inject;
 import java.text.NumberFormat;
 
-/** Formats amounts with the currency the user picked in settings. */
+/**
+ * Formats amounts in a saving's own currency. A null currency code means the saving has none, so
+ * the one the user picked in settings is used.
+ */
 public class MoneyFormatter {
 
     private final DisplaySettings settings;
@@ -21,19 +25,19 @@ public class MoneyFormatter {
     }
 
     @NonNull
-    public String getSymbol() {
-        return settings.getCurrency().SYMBOL;
+    public String getSymbol(@Nullable String currencyCode) {
+        return currency(currencyCode).SYMBOL;
     }
 
-    public boolean isRightToLeft() {
-        return Currency.isRTLCurrency(settings.getCurrency().CODE);
+    public boolean isRightToLeft(@Nullable String currencyCode) {
+        return Currency.isRTLCurrency(currency(currencyCode).CODE);
     }
 
     /** Puts the symbol on the customary side of an amount field. */
-    public void applySymbol(@NonNull TextInputLayout field) {
-        boolean after = isSymbolAfterAmount();
-        field.setPrefixText(after ? null : getSymbol());
-        field.setSuffixText(after ? getSymbol() : null);
+    public void applySymbol(@NonNull TextInputLayout field, @Nullable String currencyCode) {
+        boolean after = Currency.isSymbolAfterAmount(currency(currencyCode).CODE);
+        field.setPrefixText(after ? null : getSymbol(currencyCode));
+        field.setSuffixText(after ? getSymbol(currencyCode) : null);
     }
 
     /**
@@ -41,15 +45,15 @@ public class MoneyFormatter {
      * "$1,234.5", "-$5" or "1,234.5 €".
      */
     @NonNull
-    public String format(double amount) {
+    public String format(double amount, @Nullable String currencyCode) {
         String sign = amount < 0 ? "-" : "";
         String number = numberFormat.format(Math.abs(amount));
-        return isSymbolAfterAmount()
-                ? sign + number + '\u00a0' + getSymbol()
-                : sign + getSymbol() + number;
+        return Currency.isSymbolAfterAmount(currency(currencyCode).CODE)
+                ? sign + number + '\u00a0' + getSymbol(currencyCode)
+                : sign + getSymbol(currencyCode) + number;
     }
 
-    private boolean isSymbolAfterAmount() {
-        return Currency.isSymbolAfterAmount(settings.getCurrency().CODE);
+    private Currency currency(@Nullable String currencyCode) {
+        return currencyCode == null ? settings.getCurrency() : Currency.fromCode(currencyCode);
     }
 }

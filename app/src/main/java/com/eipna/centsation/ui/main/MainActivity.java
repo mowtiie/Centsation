@@ -221,7 +221,7 @@ public class MainActivity extends CentsationActivity implements SavingAdapter.Li
         MaterialRadioButton depositOption = dialogView.findViewById(R.id.radio_button_deposit);
         MaterialRadioButton withdrawOption = dialogView.findViewById(R.id.radio_button_withdraw);
 
-        moneyFormatter.applySymbol(amountLayout);
+        moneyFormatter.applySymbol(amountLayout, selectedSaving.getCurrencyCode());
 
         AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.dialog_title_create_transaction)

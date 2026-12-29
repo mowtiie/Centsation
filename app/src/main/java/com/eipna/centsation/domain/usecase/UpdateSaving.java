@@ -28,11 +28,12 @@ public class UpdateSaving {
      *
      * @return false if the saving no longer exists
      */
-    public boolean execute(@NonNull String savingID, @NonNull String name, double goal, @Nullable String notes, long deadline) {
+    public boolean execute(@NonNull String savingID, @NonNull String name, double goal, @Nullable String notes, long deadline,
+                           @Nullable String currencyCode) {
         Saving stored = savings.getSaving(savingID);
         if (stored == null) return false;
 
-        Saving updated = stored.withEdits(name.trim(), goal, notes, deadline);
+        Saving updated = stored.withEdits(name.trim(), goal, notes, deadline, currencyCode);
         savings.update(updated);
 
         scheduler.cancel(updated);

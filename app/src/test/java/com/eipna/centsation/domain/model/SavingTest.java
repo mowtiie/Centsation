@@ -97,7 +97,7 @@ public class SavingTest {
         Saving original = saving(10, 100, 0);
 
         Saving archived = original.withArchived(true);
-        Saving edited = original.withEdits("New", 200, "n", 5);
+        Saving edited = original.withEdits("New", 200, "n", 5, null);
         Saving funded = original.withCurrentSaving(40);
 
         assertFalse(original.isArchived());

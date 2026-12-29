@@ -130,7 +130,8 @@ public final class Saving {
     }
 
     /** Applies the user-editable fields; the balance and archive state are kept. */
-    public Saving withEdits(@NonNull String name, double goal, @Nullable String notes, long deadline) {
+    public Saving withEdits(@NonNull String name, double goal, @Nullable String notes, long deadline,
+                            @Nullable String currencyCode) {
         return new Saving(id, name, currentSaving, goal, notes, archived, deadline, currencyCode);
     }
 

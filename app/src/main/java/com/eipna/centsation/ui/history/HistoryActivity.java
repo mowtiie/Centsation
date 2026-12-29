@@ -36,6 +36,7 @@ public class HistoryActivity extends CentsationActivity {
         binding.recyclerView.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerView.setAdapter(transactionAdapter);
 
+        viewModel.getSaving().observe(this, saving -> transactionAdapter.setCurrencyCode(saving.getCurrencyCode()));
         viewModel.getTransactions().observe(this, transactionAdapter::submitList);
     }
 

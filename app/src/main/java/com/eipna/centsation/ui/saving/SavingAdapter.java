@@ -127,8 +127,10 @@ public class SavingAdapter extends ListAdapter<Saving, SavingAdapter.ViewHolder>
             Context context = itemView.getContext();
             int percentValue = currentSaving.getProgressPercent();
 
-            int direction = money.isRightToLeft() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR;
-            int textDirection = money.isRightToLeft() ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR;
+            String currencyCode = currentSaving.getCurrencyCode();
+            boolean rightToLeft = money.isRightToLeft(currencyCode);
+            int direction = rightToLeft ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR;
+            int textDirection = rightToLeft ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR;
             description.setLayoutDirection(direction);
             saving.setTextDirection(textDirection);
             goal.setTextDirection(textDirection);
@@ -164,8 +166,8 @@ public class SavingAdapter extends ListAdapter<Saving, SavingAdapter.ViewHolder>
                     ? context.getString(R.string.saving_percent_max)
                     : context.getString(R.string.saving_percent, percentValue));
             parent.setChecked(currentSaving.isGoalReached());
-            saving.setText(money.format(currentSaving.getCurrentSaving()));
-            goal.setText(money.format(currentSaving.getGoal()));
+            saving.setText(money.format(currentSaving.getCurrentSaving(), currencyCode));
+            goal.setText(money.format(currentSaving.getGoal(), currencyCode));
             // Animate a change to the same saving (a deposit), but not a recycled row showing another one.
             boolean sameSaving = Objects.equals(boundSavingID, currentSaving.getID());
             progress.setProgress(percentValue, sameSaving);
