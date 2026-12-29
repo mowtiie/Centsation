@@ -30,6 +30,7 @@
     <string name="saving_out_of">out of</string>
     <string name="saving_deadline">Deadline: %1$s</string>
     <string name="saving_percent">(%1$d%%)</string>
+    <string name="saving_percent_max">(999+%%)</string>
     <string name="deadline_picker_title">Select deadline date</string>
     <string name="field_helper_optional">This field is optional</string>
     <string name="toast_transaction_failed">Could not complete the transaction</string>

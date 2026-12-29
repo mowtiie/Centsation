@@ -154,7 +154,9 @@ public class SavingAdapter extends ListAdapter<Saving, SavingAdapter.ViewHolder>
                 deadline.setText(context.getString(R.string.saving_deadline, dates.formatDeadline(currentSaving.getDeadline())));
             }
 
-            percent.setText(context.getString(R.string.saving_percent, percentValue));
+            percent.setText(percentValue >= Saving.MAX_PROGRESS_PERCENT
+                    ? context.getString(R.string.saving_percent_max)
+                    : context.getString(R.string.saving_percent, percentValue));
             parent.setChecked(currentSaving.isGoalReached());
             saving.setText(money.format(currentSaving.getCurrentSaving()));
             goal.setText(money.format(currentSaving.getGoal()));

@@ -57,9 +57,8 @@ public class SavingFormActivity extends CentsationActivity {
         }
         binding.fieldSavingCurrentSavingLayout.setVisibility(editing ? android.view.View.GONE : android.view.View.VISIBLE);
 
-        String symbol = moneyFormatter.getSymbol();
-        binding.fieldSavingCurrentSavingLayout.setPrefixText(symbol);
-        binding.fieldSavingGoalLayout.setPrefixText(symbol);
+        moneyFormatter.applySymbol(binding.fieldSavingCurrentSavingLayout);
+        moneyFormatter.applySymbol(binding.fieldSavingGoalLayout);
 
         notificationPermission = new NotificationPermissionHelper(this,
                 () -> DeadlinePicker.show(getSupportFragmentManager(), viewModel::setDeadline));

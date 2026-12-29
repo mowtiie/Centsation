@@ -177,6 +177,16 @@ public enum Currency {
         for (Currency currency : currencies) BY_CODE.putIfAbsent(currency.CODE, currency);
     }
 
+    /** Currencies that are customarily written after the amount, as in "1 €". */
+    private static final Set<String> SUFFIX_CODES = new HashSet<>(Arrays.asList(
+            "AMD", "BAM", "BGN", "BYN", "CHF", "CZK", "DKK", "EEK", "EUR", "GEL", "HRK", "HUF",
+            "ISK", "KGS", "KZT", "LTL", "LVL", "NOK", "PLN", "RON", "RSD", "RUB", "SEK", "SIT",
+            "SKK", "UAH", "VND"));
+
+    public static boolean isSymbolAfterAmount(String code) {
+        return SUFFIX_CODES.contains(code);
+    }
+
     public static boolean isRTLCurrency(String code) {
         return RTL_CODES.contains(code);
     }

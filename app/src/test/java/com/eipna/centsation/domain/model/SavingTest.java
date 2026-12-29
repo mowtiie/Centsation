@@ -37,6 +37,19 @@ public class SavingTest {
     }
 
     @Test
+    public void progressPercent_isZeroForANegativeBalance() {
+        assertEquals(0, saving(-50, 100, 0).getProgressPercent());
+    }
+
+    @Test
+    public void progressPercent_isCappedInsteadOfOverflowing() {
+        assertEquals(998, saving(998, 100, 0).getProgressPercent());
+        assertEquals(999, saving(999, 100, 0).getProgressPercent());
+        assertEquals(999, saving(999_999_999, 1, 0).getProgressPercent());
+        assertEquals(999, saving(1e300, 0.01, 0).getProgressPercent());
+    }
+
+    @Test
     public void goalReached_whenBalanceMeetsGoal() {
         assertTrue(saving(100, 100, 0).isGoalReached());
         assertFalse(saving(99.99, 100, 0).isGoalReached());

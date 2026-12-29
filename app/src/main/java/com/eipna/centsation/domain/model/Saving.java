@@ -12,6 +12,9 @@ public final class Saving {
     /** Stored in the deadline column when a saving has no deadline. */
     public static final long NO_DEADLINE = 0L;
 
+    /** The highest progress reported; anything above is shown as "999+". */
+    public static final int MAX_PROGRESS_PERCENT = 999;
+
     private final String id;
     private final String name;
     private final double currentSaving;
@@ -81,10 +84,16 @@ public final class Saving {
         return Money.toCents(currentSaving) >= Money.toCents(goal);
     }
 
-    /** Whole percent of the goal saved, 0 when the goal is not positive. May exceed 100. */
+    /**
+     * Whole percent of the goal saved, from 0 to {@link #MAX_PROGRESS_PERCENT}. 0 when the goal or
+     * the balance is not positive. May exceed 100.
+     */
     public int getProgressPercent() {
-        if (Money.toCents(goal) <= 0) return 0;
-        return (int) (Money.toCents(currentSaving) * 100 / Money.toCents(goal));
+        long goalCents = Money.toCents(goal);
+        long savedCents = Money.toCents(currentSaving);
+        if (goalCents <= 0 || savedCents <= 0) return 0;
+        // In floating point, because a huge balance would overflow a long multiplication.
+        return (int) Math.min(MAX_PROGRESS_PERCENT, savedCents * 100d / goalCents);
     }
 
     public Saving withArchived(boolean archived) {

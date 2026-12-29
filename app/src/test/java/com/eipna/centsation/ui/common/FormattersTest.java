@@ -61,6 +61,21 @@ public class FormattersTest {
     }
 
     @Test
+    public void money_putsSomeSymbolsAfterTheAmount() {
+        MoneyFormatter money = new MoneyFormatter(settings(Currency.EURO, DateFormat.MM_DD_YYYY));
+
+        assertEquals("1,234.5\u00a0€", money.format(1234.5));
+        assertEquals("-5\u00a0€", money.format(-5));
+    }
+
+    @Test
+    public void money_putsTheMinusSignFirst() {
+        MoneyFormatter money = new MoneyFormatter(settings(Currency.fromCode("GBP"), DateFormat.MM_DD_YYYY));
+
+        assertEquals("-£5", money.format(-5));
+    }
+
+    @Test
     public void money_knowsWhichCurrenciesReadRightToLeft() {
         assertFalse(new MoneyFormatter(settings(Currency.fromCode("GBP"), DateFormat.MM_DD_YYYY)).isRightToLeft());
         assertTrue(new MoneyFormatter(settings(Currency.fromCode("SAR"), DateFormat.MM_DD_YYYY)).isRightToLeft());

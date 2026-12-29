@@ -3,6 +3,7 @@ package com.eipna.centsation.domain.model;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -16,6 +17,15 @@ public class CurrencyTest {
     @Test
     public void getSymbol_unknownCode_returnsNull() {
         assertNull(Currency.getSymbol("???"));
+    }
+
+    @Test
+    public void symbolAfterAmount_onlyWhereCustomary() {
+        assertTrue(Currency.isSymbolAfterAmount("EUR"));
+        assertTrue(Currency.isSymbolAfterAmount("PLN"));
+        assertFalse(Currency.isSymbolAfterAmount("USD"));
+        assertFalse(Currency.isSymbolAfterAmount("PHP"));
+        assertFalse(Currency.isSymbolAfterAmount("JPY"));
     }
 
     @Test
