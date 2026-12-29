@@ -118,4 +118,28 @@ public class MainViewModelTest {
         assertTrue(viewModel.getSavings().getValue().isEmpty());
         assertEquals(1, scheduler.cancelled.size());
     }
+
+    @Test
+    public void load_picksUpASortChangedElsewhere() {
+        store("1", "beta", 5);
+        store("2", "Alpha", 9);
+        viewModel.loadSavings();
+
+        sortSettings.setSortAscending(false);
+        viewModel.loadSavings();
+
+        assertEquals(java.util.Arrays.asList("beta", "Alpha"), names());
+    }
+
+    @Test
+    public void search_matchesNameOrNotesAndKeepsTheOrder() {
+        store("1", "beta", 5);
+        store("2", "Alpha", 9);
+        repo.create(new Saving("3", "Car", 1, 100, "for the BEtter one", false, Saving.NO_DEADLINE));
+        viewModel.loadSavings();
+
+        viewModel.setSearchQuery(" bet ");
+
+        assertEquals(java.util.Arrays.asList("beta", "Car"), names());
+    }
 }

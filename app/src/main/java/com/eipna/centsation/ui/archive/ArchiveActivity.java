@@ -2,13 +2,18 @@ package com.eipna.centsation.ui.archive;
 
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
+import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import com.eipna.centsation.R;
 import com.eipna.centsation.databinding.ActivityArchiveBinding;
 import com.eipna.centsation.domain.model.Saving;
 import com.eipna.centsation.ui.common.CentsationActivity;
 import com.eipna.centsation.ui.common.SavingDialogs;
+import com.eipna.centsation.ui.common.SavingListMenu;
 import com.eipna.centsation.ui.common.ShareIntents;
 import com.eipna.centsation.ui.form.SavingFormActivity;
 import com.eipna.centsation.ui.history.HistoryActivity;
@@ -25,6 +30,7 @@ public class ArchiveActivity extends CentsationActivity implements SavingAdapter
     private ActivityArchiveBinding binding;
     private ArchiveViewModel viewModel;
     private SavingAdapter savingAdapter;
+    private SavingListMenu listMenu;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,6 +43,7 @@ public class ArchiveActivity extends CentsationActivity implements SavingAdapter
         binding.appBar.setStatusBarForeground(appBarDrawable);
 
         viewModel = new ViewModelProvider(this).get(ArchiveViewModel.class);
+        listMenu = new SavingListMenu(this, viewModel);
 
         savingAdapter = new SavingAdapter(this, moneyFormatter, dateFormatter);
         binding.savingList.setLayoutManager(new LinearLayoutManager(this));
@@ -49,6 +56,7 @@ public class ArchiveActivity extends CentsationActivity implements SavingAdapter
     protected void onResume() {
         super.onResume();
         viewModel.loadSavings();
+        listMenu.showSortChoice();
     }
 
     @Override
@@ -57,10 +65,23 @@ public class ArchiveActivity extends CentsationActivity implements SavingAdapter
         binding = null;
     }
 
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        listMenu.inflate(menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        return listMenu.onItemSelected(item) || super.onOptionsItemSelected(item);
+    }
+
     private void onSavingsChanged(List<Saving> updated) {
         savingAdapter.submitList(updated);
 
         boolean empty = updated.isEmpty();
+        binding.emptyText.setText(viewModel.getSearchQuery().trim().isEmpty()
+                ? R.string.empty_indicator_archive : R.string.empty_indicator_search);
         binding.emptyIndicator.setVisibility(empty ? View.VISIBLE : View.GONE);
         binding.savingList.setVisibility(empty ? View.GONE : View.VISIBLE);
     }

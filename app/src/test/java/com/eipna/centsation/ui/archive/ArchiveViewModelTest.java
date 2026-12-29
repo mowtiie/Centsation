@@ -9,6 +9,7 @@ import com.eipna.centsation.domain.usecase.FixedTimeSource;
 import com.eipna.centsation.domain.usecase.GetSavings;
 import com.eipna.centsation.domain.usecase.SetArchived;
 import com.eipna.centsation.ui.TestExecutors;
+import com.eipna.centsation.ui.main.FakeSortSettings;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -24,6 +25,7 @@ public class ArchiveViewModelTest {
 
     private final FakeSavingRepository repo = new FakeSavingRepository();
     private final FakeDeadlineScheduler scheduler = new FakeDeadlineScheduler();
+    private final FakeSortSettings sortSettings = new FakeSortSettings();
     private ArchiveViewModel viewModel;
 
     @Before
@@ -32,6 +34,7 @@ public class ArchiveViewModelTest {
                 new GetSavings(repo),
                 new SetArchived(repo, scheduler, new FixedTimeSource()),
                 new DeleteSaving(repo, scheduler),
+                sortSettings,
                 TestExecutors.DIRECT);
         repo.create(new Saving("a", "Old", 10, 100, "", true, FixedTimeSource.NOW + 2 * FixedTimeSource.DAY + 10));
         repo.create(new Saving("b", "Active", 10, 100, "", false, Saving.NO_DEADLINE));
@@ -54,6 +57,27 @@ public class ArchiveViewModelTest {
         assertTrue(viewModel.getSavings().getValue().isEmpty());
         assertFalse(repo.getSaving("a").isArchived());
         assertEquals(1, scheduler.scheduled.size());
+    }
+
+    @Test
+    public void load_usesTheSharedSortOrder() {
+        repo.create(new Saving("c", "Zebra", 10, 100, "", true, Saving.NO_DEADLINE));
+        sortSettings.setSortAscending(false);
+
+        viewModel.loadSavings();
+
+        assertEquals("Zebra", viewModel.getSavings().getValue().get(0).getName());
+    }
+
+    @Test
+    public void search_filtersAndClearingShowsEverything() {
+        viewModel.loadSavings();
+
+        viewModel.setSearchQuery("nothing");
+        assertTrue(viewModel.getSavings().getValue().isEmpty());
+
+        viewModel.setSearchQuery("");
+        assertEquals(1, viewModel.getSavings().getValue().size());
     }
 
     @Test

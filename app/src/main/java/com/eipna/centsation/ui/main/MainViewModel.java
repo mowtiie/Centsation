@@ -11,15 +11,16 @@ import com.eipna.centsation.domain.repository.SortSettings;
 import com.eipna.centsation.domain.usecase.DeleteSaving;
 import com.eipna.centsation.domain.usecase.GetSavings;
 import com.eipna.centsation.domain.usecase.SetArchived;
+import com.eipna.centsation.ui.common.SavingListModel;
+import com.eipna.centsation.ui.common.SavingListState;
 import dagger.hilt.android.lifecycle.HiltViewModel;
 
 import javax.inject.Inject;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
 
 @HiltViewModel
-public class MainViewModel extends ViewModel {
+public class MainViewModel extends ViewModel implements SavingListModel {
 
     private final GetSavings getSavings;
     private final SetArchived setArchived;
@@ -29,10 +30,7 @@ public class MainViewModel extends ViewModel {
 
     private final MutableLiveData<List<Saving>> savingsLiveData = new MutableLiveData<>();
 
-    // The newest list this ViewModel produced; LiveData.getValue() can lag behind postValue.
-    private volatile List<Saving> latest;
-    private volatile SortCriteria sortCriteria;
-    private volatile boolean isSortAscending;
+    private final SavingListState state = new SavingListState();
 
     @Inject
     public MainViewModel(GetSavings getSavings, SetArchived setArchived, DeleteSaving deleteSaving,
@@ -43,21 +41,28 @@ public class MainViewModel extends ViewModel {
         this.deleteSaving = deleteSaving;
         this.sortSettings = sortSettings;
         this.ioExecutor = ioExecutor;
-        this.sortCriteria = sortSettings.getSortCriteria();
-        this.isSortAscending = sortSettings.isSortAscending();
     }
 
     public LiveData<List<Saving>> getSavings() {
         return savingsLiveData;
     }
 
+    // Read from the settings every time: the other savings list changes them too.
     @NonNull
+    @Override
     public SortCriteria getSortCriteria() {
-        return sortCriteria;
+        return sortSettings.getSortCriteria();
     }
 
+    @Override
     public boolean isSortAscending() {
-        return isSortAscending;
+        return sortSettings.isSortAscending();
+    }
+
+    @NonNull
+    @Override
+    public String getSearchQuery() {
+        return state.getQuery();
     }
 
     public void loadSavings() {
@@ -65,36 +70,31 @@ public class MainViewModel extends ViewModel {
     }
 
     private void loadSavingsBlocking() {
-        publish(getSavings.active(sortCriteria, isSortAscending));
+        state.setLoaded(getSavings.active(getSortCriteria(), isSortAscending()));
+        publish();
     }
 
+    @Override
     public void setSortCriteria(@NonNull SortCriteria criteria) {
-        this.sortCriteria = criteria;
-        ioExecutor.execute(() -> {
-            sortSettings.setSortCriteria(criteria);
-            resortCurrentList();
-        });
+        sortSettings.setSortCriteria(criteria);
+        ioExecutor.execute(this::publish);
     }
 
+    @Override
     public void setSortAscending(boolean ascending) {
-        this.isSortAscending = ascending;
-        ioExecutor.execute(() -> {
-            sortSettings.setSortAscending(ascending);
-            resortCurrentList();
-        });
+        sortSettings.setSortAscending(ascending);
+        ioExecutor.execute(this::publish);
     }
 
-    private void resortCurrentList() {
-        List<Saving> current = latest;
-        if (current == null) return;
-        List<Saving> sorted = new ArrayList<>(current);
-        sorted.sort(sortCriteria.comparator(isSortAscending));
-        publish(sorted);
+    @Override
+    public void setSearchQuery(@NonNull String query) {
+        state.setQuery(query);
+        ioExecutor.execute(this::publish);
     }
 
-    private void publish(List<Saving> list) {
-        latest = list;
-        savingsLiveData.postValue(list);
+    private void publish() {
+        List<Saving> visible = state.visible(getSortCriteria(), isSortAscending());
+        if (visible != null) savingsLiveData.postValue(visible);
     }
 
     public void deleteSaving(Saving saving) {

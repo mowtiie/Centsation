@@ -3,6 +3,7 @@ package com.eipna.centsation.domain.model;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.util.Locale;
 import java.util.Objects;
 import java.util.TimeZone;
 
@@ -115,6 +116,12 @@ public final class Saving {
         if (goalCents <= 0 || savedCents <= 0) return 0;
         // In floating point, because a huge balance would overflow a long multiplication.
         return (int) Math.min(MAX_PROGRESS_PERCENT, savedCents * 100d / goalCents);
+    }
+
+    /** True if the name or notes contain the query, ignoring case. A blank query matches everything. */
+    public boolean matches(@Nullable String query) {
+        String wanted = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        return name.toLowerCase(Locale.ROOT).contains(wanted) || notes.toLowerCase(Locale.ROOT).contains(wanted);
     }
 
     public Saving withArchived(boolean archived) {

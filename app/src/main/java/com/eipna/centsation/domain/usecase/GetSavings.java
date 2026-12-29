@@ -26,7 +26,9 @@ public class GetSavings {
     }
 
     @NonNull
-    public List<Saving> archived() {
-        return new ArrayList<>(savings.getSavings(true));
+    public List<Saving> archived(@NonNull SortCriteria criteria, boolean ascending) {
+        List<Saving> list = new ArrayList<>(savings.getSavings(true));
+        list.sort(criteria.comparator(ascending));
+        return list;
     }
 }

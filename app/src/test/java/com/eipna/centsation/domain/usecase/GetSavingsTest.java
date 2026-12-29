@@ -31,7 +31,7 @@ public class GetSavingsTest {
         store("1", "beta", 5, false);
         store("3", "gone", 1, true);
 
-        assertEquals(1, getSavings.archived().size());
-        assertEquals("gone", getSavings.archived().get(0).getName());
+        assertEquals(1, getSavings.archived(SortCriteria.NAME, true).size());
+        assertEquals("gone", getSavings.archived(SortCriteria.NAME, true).get(0).getName());
     }
 }

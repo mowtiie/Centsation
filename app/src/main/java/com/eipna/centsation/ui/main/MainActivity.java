@@ -10,14 +10,12 @@ import android.view.View;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.core.view.MenuCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import com.eipna.centsation.R;
 import com.eipna.centsation.data.platform.CrashReportStore;
 import com.eipna.centsation.databinding.ActivityMainBinding;
 import com.eipna.centsation.domain.model.Saving;
-import com.eipna.centsation.domain.model.SortCriteria;
 import com.eipna.centsation.domain.model.Transaction;
 import com.eipna.centsation.ui.transaction.TransactionBottomSheet;
 import com.eipna.centsation.ui.about.AboutActivity;
@@ -25,6 +23,7 @@ import com.eipna.centsation.ui.archive.ArchiveActivity;
 import com.eipna.centsation.ui.common.CentsationActivity;
 import com.eipna.centsation.ui.common.CrashDialog;
 import com.eipna.centsation.ui.common.SavingDialogs;
+import com.eipna.centsation.ui.common.SavingListMenu;
 import com.eipna.centsation.ui.common.ShareIntents;
 import com.eipna.centsation.ui.form.SavingFormActivity;
 import com.eipna.centsation.ui.history.HistoryActivity;
@@ -46,6 +45,7 @@ public class MainActivity extends CentsationActivity implements SavingAdapter.Li
     private ActivityMainBinding binding;
     private MainViewModel viewModel;
     private SavingAdapter savingAdapter;
+    private SavingListMenu listMenu;
 
     private final ActivityResultLauncher<Intent> saveCrashLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -65,6 +65,7 @@ public class MainActivity extends CentsationActivity implements SavingAdapter.Li
         binding.appBar.setStatusBarForeground(appBarDrawable);
 
         viewModel = new ViewModelProvider(this).get(MainViewModel.class);
+        listMenu = new SavingListMenu(this, viewModel);
 
         savingAdapter = new SavingAdapter(this, moneyFormatter, dateFormatter);
         binding.savingList.setLayoutManager(new LinearLayoutManager(this));
@@ -85,6 +86,7 @@ public class MainActivity extends CentsationActivity implements SavingAdapter.Li
     protected void onResume() {
         super.onResume();
         viewModel.loadSavings();
+        listMenu.showSortChoice();
     }
 
     @Override
@@ -97,39 +99,22 @@ public class MainActivity extends CentsationActivity implements SavingAdapter.Li
         savingAdapter.submitList(updated);
 
         boolean empty = updated.isEmpty();
+        binding.emptyText.setText(viewModel.getSearchQuery().trim().isEmpty()
+                ? R.string.empty_indicator_main : R.string.empty_indicator_search);
         binding.emptyIndicator.setVisibility(empty ? View.VISIBLE : View.GONE);
         binding.savingList.setVisibility(empty ? View.GONE : View.VISIBLE);
     }
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
+        listMenu.inflate(menu);
         getMenuInflater().inflate(R.menu.menu_main, menu);
-        MenuCompat.setGroupDividerEnabled(menu, true);
-        loadSortingMenu(menu);
         return true;
-    }
-
-    private void loadSortingMenu(Menu menu) {
-        menu.findItem(menuIdFor(viewModel.getSortCriteria())).setChecked(true);
-        menu.findItem(viewModel.isSortAscending() ? R.id.sort_ascending : R.id.sort_descending).setChecked(true);
-    }
-
-    private static int menuIdFor(SortCriteria criteria) {
-        switch (criteria) {
-            case VALUE:
-                return R.id.sort_value;
-            case GOAL:
-                return R.id.sort_goal;
-            case DEADLINE:
-                return R.id.sort_deadline;
-            case NAME:
-            default:
-                return R.id.sort_name;
-        }
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (listMenu.onItemSelected(item)) return true;
         int id = item.getItemId();
 
         if (id == R.id.archive) {
@@ -145,27 +130,7 @@ public class MainActivity extends CentsationActivity implements SavingAdapter.Li
             return true;
         }
 
-        if (id == R.id.sort_name) return applySortCriteria(item, SortCriteria.NAME);
-        if (id == R.id.sort_value) return applySortCriteria(item, SortCriteria.VALUE);
-        if (id == R.id.sort_goal) return applySortCriteria(item, SortCriteria.GOAL);
-        if (id == R.id.sort_deadline) return applySortCriteria(item, SortCriteria.DEADLINE);
-
-        if (id == R.id.sort_ascending) return applySortOrder(item, true);
-        if (id == R.id.sort_descending) return applySortOrder(item, false);
-
         return super.onOptionsItemSelected(item);
-    }
-
-    private boolean applySortCriteria(MenuItem item, SortCriteria criteria) {
-        item.setChecked(true);
-        viewModel.setSortCriteria(criteria);
-        return true;
-    }
-
-    private boolean applySortOrder(MenuItem item, boolean ascending) {
-        item.setChecked(true);
-        viewModel.setSortAscending(ascending);
-        return true;
     }
 
     @Override

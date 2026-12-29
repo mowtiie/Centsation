@@ -40,6 +40,7 @@
             app:tint="?attr/colorTertiary" />
 
         <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/empty_text"
             android:text="@string/empty_indicator_archive"
             android:textAppearance="?attr/textAppearanceTitleSmall"
             android:layout_marginTop="4dp"
@@ -52,12 +53,6 @@
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/saving_list"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"/>
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/archive_list"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
         android:layout_width="match_parent"
         android:layout_height="match_parent"/>

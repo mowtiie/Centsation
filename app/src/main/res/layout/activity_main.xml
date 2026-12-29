@@ -40,6 +40,7 @@
             app:tint="?attr/colorTertiary" />
 
         <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/empty_text"
             android:text="@string/empty_indicator_main"
             android:textAppearance="?attr/textAppearanceTitleSmall"
             android:textColor="?attr/colorOnSurfaceVariant"
