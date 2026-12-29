@@ -118,7 +118,7 @@ val requireReleaseSigning by tasks.registering {
     val keyAlias = keystoreProperties.getProperty("keyAlias")
     doLast {
         if (problem != null) {
-            throw GradleException("Cannot build a signed release. $problem See \"Building from Source\" in README.md.")
+            throw GradleException("Cannot build a signed release. $problem See docs/BUILDING.md.")
         }
         if (!checkCertificate) return@doLast
 
