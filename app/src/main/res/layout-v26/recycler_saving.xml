@@ -33,59 +33,73 @@
             android:layout_height="wrap_content"
             tools:ignore="HardcodedText" />
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/saving_description"
-            android:orientation="horizontal"
             android:layout_marginTop="8dp"
-            android:layout_marginBottom="8dp"
-            android:layout_width="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content">
+
+            <!-- Lets the goal and percentage move to a second line when the amounts are long. -->
+            <androidx.constraintlayout.helper.widget.Flow
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:constraint_referenced_ids="saving_current_saving,saving_out_of,saving_goal,saving_percent"
+                app:flow_wrapMode="chain"
+                app:flow_horizontalStyle="packed"
+                app:flow_horizontalBias="0"
+                app:flow_verticalAlign="baseline"
+                app:flow_horizontalGap="4dp"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/saving_current_saving"
-                tools:text="1000.0"
+                tools:text="$1,000"
+                android:textAppearance="?attr/textAppearanceHeadlineMedium"
+                android:textStyle="bold"
                 android:textColor="?attr/colorOnSurface"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                tools:ignore="HardcodedText" />
+                tools:ignore="HardcodedText,MissingConstraints" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/saving_out_of"
                 android:text="@string/saving_out_of"
-                android:textColor="?attr/colorOnSurface"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:layout_marginEnd="4dp"
-                android:layout_marginStart="4dp"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                tools:ignore="HardcodedText" />
+                tools:ignore="MissingConstraints" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/saving_goal"
-                tools:text="1000.0"
-                android:textColor="?attr/colorOnSurface"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:layout_marginEnd="4dp"
+                tools:text="$5,000"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                tools:ignore="HardcodedText" />
+                tools:ignore="HardcodedText,MissingConstraints" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/saving_percent"
-                tools:text="(100.0%)"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="?attr/colorOnSurface"
+                tools:text="(20%)"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                tools:ignore="HardcodedText" />
-        </LinearLayout>
+                tools:ignore="HardcodedText,MissingConstraints" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/saving_deadline"
             tools:text="Deadline: 04/11/2025"
-            android:textColor="?attr/colorOnSurface"
-            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:background="@drawable/bg_deadline_chip"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="?attr/colorOnSecondaryContainer"
             android:layout_marginBottom="12dp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

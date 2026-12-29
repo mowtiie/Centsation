@@ -7,7 +7,7 @@ import android.text.style.StrikethroughSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
+
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
@@ -97,7 +97,7 @@ public class SavingAdapter extends ListAdapter<Saving, SavingAdapter.ViewHolder>
         final MaterialTextView name, saving, outOf, goal, percent, deadline;
         final MaterialButton update, history, archive, unarchive, delete, share;
 
-        final LinearLayout description;
+        final View description;
         final LinearProgressIndicator progress;
 
         private String boundSavingID;
