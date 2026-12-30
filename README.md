@@ -27,15 +27,15 @@ Centsation is a free, open-source savings tracker for Android. It works offline:
 ## Screenshots
 
 <p align="center">
-  <a href="metadata/en-US/images/phoneScreenshots/screenshot-1.jpg"><img width="200" alt="Savings list" src="metadata/en-US/images/phoneScreenshots/screenshot-1.jpg"></a>
-  <a href="metadata/en-US/images/phoneScreenshots/screenshot-2.jpg"><img width="200" alt="Dark theme" src="metadata/en-US/images/phoneScreenshots/screenshot-2.jpg"></a>
-  <a href="metadata/en-US/images/phoneScreenshots/screenshot-3.jpg"><img width="200" alt="Adding a deposit or withdrawal" src="metadata/en-US/images/phoneScreenshots/screenshot-3.jpg"></a>
+  <a href="metadata/en-US/images/phoneScreenshots/screenshot-1.jpg"><img width="250" alt="Savings list" src="metadata/en-US/images/phoneScreenshots/screenshot-1.jpg"></a>
+  <a href="metadata/en-US/images/phoneScreenshots/screenshot-2.jpg"><img width="250" alt="Dark theme" src="metadata/en-US/images/phoneScreenshots/screenshot-2.jpg"></a>
+  <a href="metadata/en-US/images/phoneScreenshots/screenshot-3.jpg"><img width="250" alt="Adding a deposit or withdrawal" src="metadata/en-US/images/phoneScreenshots/screenshot-3.jpg"></a>
 </p>
 
 <p align="center">
-  <a href="metadata/en-US/images/phoneScreenshots/screenshot-4.jpg"><img width="200" alt="Creating a new saving" src="metadata/en-US/images/phoneScreenshots/screenshot-4.jpg"></a>
-  <a href="metadata/en-US/images/phoneScreenshots/screenshot-5.jpg"><img width="200" alt="Transaction history" src="metadata/en-US/images/phoneScreenshots/screenshot-5.jpg"></a>
-  <a href="metadata/en-US/images/phoneScreenshots/screenshot-6.jpg"><img width="200" alt="Archived savings" src="metadata/en-US/images/phoneScreenshots/screenshot-6.jpg"></a>
+  <a href="metadata/en-US/images/phoneScreenshots/screenshot-4.jpg"><img width="250" alt="Creating a new saving" src="metadata/en-US/images/phoneScreenshots/screenshot-4.jpg"></a>
+  <a href="metadata/en-US/images/phoneScreenshots/screenshot-5.jpg"><img width="250" alt="Transaction history" src="metadata/en-US/images/phoneScreenshots/screenshot-5.jpg"></a>
+  <a href="metadata/en-US/images/phoneScreenshots/screenshot-6.jpg"><img width="250" alt="Archived savings" src="metadata/en-US/images/phoneScreenshots/screenshot-6.jpg"></a>
 </p>
 
 ## Getting started
@@ -50,8 +50,9 @@ To build the app yourself, see [docs/BUILDING.md](docs/BUILDING.md).
 
 ## Download
 
-Download the latest `.apk` from the [Releases](https://github.com/mowtiie/Centsation/releases) page, or get it on IzzyOnDroid.
+Download the latest `.apk` from GitHub Releases, or get it on IzzyOnDroid.
 
+[<img height="80" alt="Get it on GitHub" src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png">](https://github.com/mowtiie/Centsation/releases/latest)
 [<img height="80" alt="Get it on IzzyOnDroid" src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png">](https://apt.izzysoft.de/fdroid/index/apk/com.eipna.centsation)
 
 ## Verification
